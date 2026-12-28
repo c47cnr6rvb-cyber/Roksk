@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>블루 인슐라리스 3D 사육장 v2 — Photorealistic Vivarium (Three.js)</title>
+<title>블루 인슐라리스 3D 사육장 v3 — Photographic Scale Vivarium (Three.js)</title>
 <style>
   :root {
     --panel: rgba(8, 14, 16, 0.72);
@@ -179,8 +179,8 @@
 <div id="boot">
   <div class="boot-card">
     <div class="boot-spin"></div>
-    <div class="boot-title">3D 사육장 v2 · Photorealistic Engine</div>
-    <div class="boot-sub" id="bootSub">절차적 PBR 텍스처와 GLSL 셰이더를 준비하는 중…</div>
+    <div class="boot-title">3D 사육장 v3 · Photographic Scale Engine</div>
+    <div class="boot-sub" id="bootSub">실사 비늘 사진 텍스처와 GLSL 셰이더를 준비하는 중…</div>
     <div class="boot-bar"><i id="bootBar"></i></div>
   </div>
 </div>
@@ -1415,16 +1415,16 @@ function buildScene() {
     dummy.updateMatrix(); moss.setMatrixAt(mi, dummy.matrix);
     tmpC.setHSL(0.235 + hash2(k, 35) * 0.03, 0.40, 0.19 + hash2(k, 37) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
   });
-  // on soil
+  // on soil: low, flatter moss pillows sunk into the coco coir (no floating pancakes)
   for (let k = 0; k < 26 && mi < NMOSS; k++) {
     const x = -2.05 + hash2(k, 41) * 4.1, z = -1.05 + hash2(k, 43) * 2.2;
     if (Math.hypot(x - 1.42, z - 0.55) < 0.66) continue;
     if (Math.hypot(x + 1.42, z - 0.72) < 0.55) continue;
-    const sx = 0.065 + hash2(k, 45) * 0.10, sz = 0.065 + hash2(k, 47) * 0.09, sy = 0.05 + hash2(k, 49) * 0.055;
-    dummy.position.set(x, SOIL_Y + sy * 0.55, z);
+    const sx = 0.10 + hash2(k, 45) * 0.13, sz = 0.085 + hash2(k, 47) * 0.11, sy = 0.032 + hash2(k, 49) * 0.030;
+    dummy.position.set(x, SOIL_Y + sy * 0.22, z);
     dummy.scale.set(sx, sy, sz); dummy.rotation.set(0, hash2(k, 51) * 3, 0);
     dummy.updateMatrix(); moss.setMatrixAt(mi, dummy.matrix);
-    tmpC.setHSL(0.23 + hash2(k, 53) * 0.04, 0.42, 0.16 + hash2(k, 55) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
+    tmpC.setHSL(0.235 + hash2(k, 53) * 0.035, 0.36, 0.13 + hash2(k, 55) * 0.09).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
   }
   moss.count = mi;
   moss.instanceMatrix.needsUpdate = true; if (moss.instanceColor) moss.instanceColor.needsUpdate = true;
@@ -1685,30 +1685,40 @@ function drawThermo(warm, cool, hum, phaseLbl) {
 // =====================================================================
 // SECTION 7 — SPECIES CONFIG / SNAKE BODY (continuous tube) / HEADS / MOUSE
 // =====================================================================
+// ---- species config --------------------------------------------------------
+// tex   : tile repeats on the continuous body tube (tiles around / tiles along)
+//         the photographic scale tiles are 1024px wide with real lattice cells:
+//           blue 10 cols x 4 rows | boa 14 cols x 8 rows | gtp 38 cols x 24 rows
+//         chosen so scales keep the photos' true aspect ratio on the body
+// pmap  : planar dorsal projection of the head photo onto the sculpted head
+//         u = (x - x0) / xlen ; v = v0 + z * vz   (head-local coords, +X = snout)
 const SPECIES = {
   insularis: {
     name: '블루 인슐라리스', title: '블루 인슐라리스 3D',
     baseR: 0.092, seg: 0.040,
     roughness: 0.30, clearcoat: 0.85, clearcoatRoughness: 0.15, metalness: 0.06, envInt: 1.35,
     irid: 0.16, sss: 0.22, sssColor: [0.18, 0.80, 1.00],
-    belly: 0.75, bellyColor: [0.80, 0.96, 0.72], dorsal: 0.0, markColor: [0.80, 0.95, 0.82],
-    aniso: 0.28
+    belly: 0.70, bellyColor: [0.82, 0.96, 0.74], dorsal: 0.0, markColor: [0.80, 0.95, 0.82],
+    aniso: 0.28, around: 3.0, along: 23.0,
+    pmap: { x0: -0.5111, xlen: 0.8816, v0: 0.51613, vz: -2.5885 }
   },
   boa: {
     name: 'IMG 보아', title: 'IMG 보아 (Black & Rainbow) 3D',
     baseR: 0.104, seg: 0.042,
     roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.07, metalness: 0.16, envInt: 1.60,
-    irid: 0.85, sss: 0.05, sssColor: [0.50, 0.50, 0.60],
-    belly: 0.12, bellyColor: [0.16, 0.18, 0.21], dorsal: 0.0, markColor: [0.20, 0.20, 0.25],
-    aniso: 0.42
+    irid: 0.62, sss: 0.04, sssColor: [0.50, 0.50, 0.60],
+    belly: 0.10, bellyColor: [0.14, 0.16, 0.19], dorsal: 0.0, markColor: [0.20, 0.20, 0.25],
+    aniso: 0.42, around: 3.0, along: 17.0,
+    pmap: { x0: -0.4420, xlen: 0.8977, v0: 0.50526, vz: -3.4402 }
   },
   gtp: {
     name: '그린 트리 파이톤', title: '그린 트리 파이톤 3D',
     baseR: 0.096, seg: 0.040,
     roughness: 0.30, clearcoat: 0.72, clearcoatRoughness: 0.18, metalness: 0.04, envInt: 1.25,
     irid: 0.07, sss: 0.26, sssColor: [0.62, 0.95, 0.30],
-    belly: 0.78, bellyColor: [0.95, 0.88, 0.46], dorsal: 0.55, markColor: [0.78, 0.92, 0.86],
-    aniso: 0.26
+    belly: 0.74, bellyColor: [0.95, 0.88, 0.46], dorsal: 0.30, markColor: [0.78, 0.92, 0.86],
+    aniso: 0.26, around: 2.0, along: 10.0,
+    pmap: { x0: -0.32064, xlen: 0.67872, v0: 0.51786, vz: -2.5772 }
   }
 };
 let curKey = 'insularis';
@@ -1729,24 +1739,19 @@ let tongueMat = null, pitMat = null;
 
 function buildSnakeAndHeads() {
   SNAKE_U.uAroundRep.value = AROUND_REP; SNAKE_U.uAlongRep.value = ALONG_REP; LEAF_U.uTime = TIME_U;
-  const st = TEX.scales.insularis;
+  const st = TEX.skins.insularis;
   const baseMatOpts = {
     map: st.map, normalMap: st.normalMap, roughnessMap: st.roughnessMap,
     roughness: 1.0, metalness: 0.06, clearcoat: 0.85, clearcoatRoughness: 0.15, envMapIntensity: 1.35,
-    normalScale: new THREE.Vector2(1.5, 1.5)
+    normalScale: new THREE.Vector2(1.25, 1.25)
   };
   bodyMat = new THREE.MeshPhysicalMaterial(Object.assign({}, baseMatOpts));
   bodyMat.defines = { USE_SNAKE: 1, USE_IRID: 1, USE_SSS: 1, USE_ANISO: 1 };
   patchMaterial(bodyMat, { key: 'snakeBody', uniforms: SNAKE_U, snake: true, tangent: true });
 
-  // head uses cloned textures with a different repeat (its sphere UVs span 0..1)
-  TEX.scalesHead = {};
-  ['insularis', 'boa', 'gtp'].forEach((k) => {
-    const s0 = TEX.scales[k], cl = (t) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(2.6, 1.7); return c; };
-    TEX.scalesHead[k] = { map: cl(s0.map), normalMap: cl(s0.normalMap), roughnessMap: cl(s0.roughnessMap) };
-  });
-  const sh0 = TEX.scalesHead.insularis;
-  headMat = new THREE.MeshPhysicalMaterial(Object.assign({}, baseMatOpts, { map: sh0.map, normalMap: sh0.normalMap, roughnessMap: sh0.roughnessMap, normalScale: new THREE.Vector2(1.15, 1.15) }));
+  // head: planar dorsal projection of the real top-down head photo (UVs baked per part in buildHead)
+  const sh0 = TEX.heads.insularis;
+  headMat = new THREE.MeshPhysicalMaterial(Object.assign({}, baseMatOpts, { map: sh0.map, normalMap: sh0.normalMap, roughnessMap: sh0.roughnessMap, normalScale: new THREE.Vector2(1.0, 1.0) }));
   headMat.defines = { USE_SNAKE: 1, USE_IRID: 1, USE_SSS: 1 };
   patchMaterial(headMat, { key: 'snakeHead', uniforms: HEAD_U, snake: true });
 
@@ -1798,6 +1803,18 @@ function buildSnakeAndHeads() {
   LEAF_U.uTime = TIME_U;
 }
 const _ev = new THREE.Euler();
+const _hm4 = new THREE.Matrix4(), _hmv = new THREE.Vector3();
+function bakeHeadUV(mesh, hm) {
+  const pos = mesh.geometry.attributes.position, uv = mesh.geometry.attributes.uv;
+  _hm4.compose(mesh.position, mesh.quaternion, mesh.scale);
+  for (let i = 0; i < pos.count; i++) {
+    _hmv.fromBufferAttribute(pos, i).applyMatrix4(_hm4);
+    const u = clamp((_hmv.x - hm.x0) / hm.xlen, 0, 1);
+    const v = clamp(hm.v0 + _hmv.z * hm.vz, 0, 1);
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+}
 function buildHead(kind) {
   const g = new THREE.Group();
   const sph = new THREE.SphereGeometry(1, 22, 16);
@@ -1808,10 +1825,15 @@ function buildHead(kind) {
     map: eyeTex, roughness: 0.05, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02,
     envMapIntensity: 1.5, emissive: new THREE.Color(eyeCols[kind]).convertSRGBToLinear(), emissiveIntensity: 0.04
   });
+  const pmap = SPECIES[kind].pmap;
   const part = (geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z); m.scale.set(sx, sy, sz);
     if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+    if (mat === headMat) {   // own geometry + planar head-photo UVs (head-local x,z -> photo px)
+      m.geometry = geo.clone();
+      bakeHeadUV(m, pmap);
+    }
     m.castShadow = true; g.add(m); return m;
   };
   let snoutX = 0.30;
@@ -1883,9 +1905,13 @@ function buildHead(kind) {
 function applySpecies(key) {
   if (!SPECIES[key] || !bodyMat) { curKey = key; return; }
   curKey = key;
-  const sp = SPECIES[key], st = TEX.scales[key], sh = TEX.scalesHead[key];
+  const sp = SPECIES[key], st = TEX.skins[key], sh = TEX.heads[key] || TEX.skins[key];
   bodyMat.map = st.map; bodyMat.normalMap = st.normalMap; bodyMat.roughnessMap = st.roughnessMap;
   headMat.map = sh.map; headMat.normalMap = sh.normalMap; headMat.roughnessMap = sh.roughnessMap;
+  // tube UVs are authored at the base repeats; rescale per species so photo scale cells keep their real aspect
+  const rpx = sp.around / AROUND_REP, rpy = sp.along / ALONG_REP;
+  [st.map, st.normalMap, st.roughnessMap].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rpx, rpy); });
+  SNAKE_U.uAroundRep.value = sp.around; SNAKE_U.uAlongRep.value = sp.along;
   [bodyMat, headMat].forEach((m) => {
     m.roughness = 1.0; m.metalness = sp.metalness; m.clearcoat = sp.clearcoat; m.clearcoatRoughness = sp.clearcoatRoughness;
     m.envMapIntensity = sp.envInt;
@@ -1972,6 +1998,65 @@ function setSound(on) {
 }
 
 // =====================================================================
+// SECTION 8b — PHOTOGRAPHIC TEXTURE LOADING (static ./assets/ over HTTPS)
+// =====================================================================
+const SKIN_FILE = { insularis: 'blue', boa: 'boa', gtp: 'gtp' };
+const TEX_VER = '?v=3';
+const TEX_BASE = './assets/';
+
+function loadTexture(url, srgb, aniso, wrap) {
+  return new Promise((resolve) => {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(url, (tex) => {
+      tex.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
+      tex.wrapS = tex.wrapT = wrap;
+      tex.anisotropy = aniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+      resolve(tex);
+    }, undefined, () => {
+      if (window.__vivErrors) window.__vivErrors.push('TEXLOAD: ' + url);
+      resolve(null);
+    });
+  });
+}
+
+async function loadAllSnakeTextures() {
+  const aniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 8;
+  TEX.skins = {}; TEX.heads = {};
+  const keys = ['insularis', 'boa', 'gtp'];
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i], f = SKIN_FILE[k];
+    const skinP = await Promise.all([
+      loadTexture(TEX_BASE + 'skin_' + f + '.jpg' + TEX_VER, true, aniso, THREE.RepeatWrapping),
+      loadTexture(TEX_BASE + 'skin_' + f + '_normal.png' + TEX_VER, false, aniso, THREE.RepeatWrapping),
+      loadTexture(TEX_BASE + 'skin_' + f + '_rough.png' + TEX_VER, false, aniso, THREE.RepeatWrapping)
+    ]);
+    const headP = await Promise.all([
+      loadTexture(TEX_BASE + 'head_' + f + '_tex.png' + TEX_VER, true, aniso, THREE.ClampToEdgeWrapping),
+      loadTexture(TEX_BASE + 'head_' + f + '_normal.png' + TEX_VER, false, aniso, THREE.ClampToEdgeWrapping),
+      loadTexture(TEX_BASE + 'head_' + f + '_rough.png' + TEX_VER, false, aniso, THREE.ClampToEdgeWrapping)
+    ]);
+    if (skinP[0] && skinP[1] && skinP[2]) {
+      TEX.skins[k] = { map: skinP[0], normalMap: skinP[1], roughnessMap: skinP[2], photo: true };
+    } else {
+      TEX.skins[k] = makeScaleSet(k);   // procedural fallback if assets failed
+    }
+    if (headP[0] && headP[1] && headP[2]) {
+      TEX.heads[k] = { map: headP[0], normalMap: headP[1], roughnessMap: headP[2], photo: true };
+    } else if (TEX.skins[k].photo) {
+      const cl = (t) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(2.6, 1.7); return c; };
+      TEX.heads[k] = { map: cl(TEX.skins[k].map), normalMap: cl(TEX.skins[k].normalMap), roughnessMap: cl(TEX.skins[k].roughnessMap) };
+    } else {
+      TEX.heads[k] = TEX.skins[k];
+    }
+  }
+}
+
+// =====================================================================
 // SECTION 9 — SIMULATION STATE & FSM
 // =====================================================================
 const UPW = new THREE.Vector3(0, 1, 0);
@@ -1988,10 +2073,14 @@ const STATE_INFO = {
   digesting:  { kr: '소화 중',   en: 'Digesting',  color: '#f59e0b' }
 };
 
+const SPOT = { BASK: 0.17, LEFT: 0.30, ARCH: 0.50, REST: 0.78, FORK: 0.86, END: 0.94 };
+
 const S = {
-  state: 'resting', stateT: 0, stateDur: 12,
-  pathT: 0.78, pathDir: 1, restT: 0.78,
-  strikeT: 0, coilAngle: 0, drinkPhase: 0,
+  state: 'resting', stateT: 0, stateDur: 14, phase: 0,
+  restT: 0.78, exploreT: 0.50,
+  route: null, routeIdx: 0, routeArrived: true, routeSpeed: 0.5, routeWiggle: 0.12, routeFreq: 2.6,
+  routeEndT: null, routeArriveR: 0.12, wpT: 0,
+  coilAngle: 0, drinkPhase: 0,
   bulgeU: -1, bulgeAmp: 0,
   digestStart: 0, digestDur: 0,
   preyType: null, preyDur: 0,
@@ -2062,31 +2151,90 @@ function setState(st, silent) {
 }
 function triggerRipple() { S.waterAge = 0; }
 
+// ---- route helpers: wide waypoints along the perch / off the branch ----
+function branchRoute(fromT, toT) {
+  const pts = [];
+  const span = toT - fromT;
+  if (Math.abs(span) < 0.004) return pts;
+  const n = Math.max(3, Math.round(Math.abs(span) / 0.06));
+  for (let i = 1; i <= n; i++) pts.push(perchAt(fromT + span * (i / n), new THREE.Vector3()));
+  return pts;
+}
+function descendRoute(fromT) {
+  const pts = branchRoute(fromT, SPOT.FORK);
+  pts.push(new THREE.Vector3(1.14, 0.74, 0.12));
+  pts.push(new THREE.Vector3(1.05, 0.30, 0.32));
+  pts.push(new THREE.Vector3(1.01, -0.06, 0.46));
+  pts.push(new THREE.Vector3(1.045, -0.165, 0.53));
+  pts.push(new THREE.Vector3(1.075, -0.195, 0.55));
+  return pts;
+}
+function ascendRoute(toT) {
+  const pts = [
+    new THREE.Vector3(1.06, -0.15, 0.50),
+    new THREE.Vector3(1.04, 0.00, 0.40),
+    new THREE.Vector3(1.14, 0.36, 0.22),
+    new THREE.Vector3(1.06, 0.80, 0.02)
+  ];
+  branchRoute(SPOT.FORK, toT).forEach((p) => pts.push(p));
+  return pts;
+}
+function setRoute(pts, opt) {
+  opt = opt || {};
+  S.route = pts; S.routeIdx = 0; S.routeArrived = (pts.length === 0); S.wpT = 0;
+  S.routeSpeed = opt.speed !== undefined ? opt.speed : 0.5;
+  S.routeWiggle = opt.wiggle !== undefined ? opt.wiggle : 0.12;
+  S.routeFreq = opt.freq !== undefined ? opt.freq : 2.6;
+  S.routeEndT = opt.endT !== undefined ? opt.endT : null;
+  S.routeArriveR = opt.arriveR !== undefined ? opt.arriveR : 0.12;
+}
+function clearRoute() { S.route = null; S.routeIdx = 0; S.routeArrived = true; S.routeEndT = null; S.wpT = 0; }
+
+function startBranchTravel(destT, speed) {
+  setRoute(branchRoute(S.restT, destT), { speed: speed || 0.52, wiggle: 0.16, freq: 2.8, endT: destT, arriveR: 0.10 });
+  S.exploreT = destT; S.stateT = 0;
+  setState('exploring');
+}
+function startBasking() {
+  S.stateT = 0; S.phase = 0;
+  if (Math.abs(S.restT - SPOT.BASK) < 0.03) {
+    S.phase = 1; setState('basking'); toast('바스킹 스폿에 누워 몸을 데웁니다 ☀️'); return;
+  }
+  setRoute(branchRoute(S.restT, SPOT.BASK), { speed: 0.50, wiggle: 0.14, freq: 2.4, endT: SPOT.BASK, arriveR: 0.10 });
+  setState('basking'); toast('따뜻한 바스킹 스폿으로 이동합니다 ☀️');
+}
+function startDrinking() {
+  S.drinkPhase = 0; S.stateT = 0;
+  setRoute(descendRoute(S.restT), { speed: 0.48, wiggle: 0.12, freq: 2.4, arriveR: 0.09 });
+  setState('drinking'); toast('물그릇으로 내려가 수분을 보충합니다 💧');
+}
+function startExploring() {
+  const opts = [SPOT.ARCH, SPOT.FORK, SPOT.END, SPOT.LEFT];
+  let pick = SPOT.ARCH;
+  for (let tries = 0; tries < 8; tries++) {
+    const c = opts[Math.floor(Math.random() * opts.length)];
+    if (Math.abs(c - S.restT) > 0.14) { pick = c; break; }
+  }
+  startBranchTravel(pick);
+  toast('유목 위를 천천히 탐색합니다');
+}
+function startHunt() {
+  S.phase = 0; S.stateT = 0;
+  if (spine[0].y > SOIL_Y + 0.55) setRoute(descendRoute(S.restT), { speed: 0.85, wiggle: 0.14, freq: 3.2 });
+  else clearRoute();
+  setState('stalking');
+  toast('쥐 투입! 바닥을 도망치는 쥐를 추격합니다 🐭💨');
+}
 function nextFromRest() {
   const r = Math.random();
-  if (r < 0.42 && S.lightIdx !== 2) {
-    setState('basking'); toast('따뜻한 바스킹 스폿으로 이동합니다 ☀️');
-  } else if (r < 0.58 && S.hum < 82) {
-    S.drinkPhase = 0; setState('drinking'); toast('물그릇으로 내려가 수분을 보충합니다 💧');
-  } else {
-    S.pathT = S.restT;
-    S.pathDir = (S.restT > 0.78) ? -1 : 1;
-    setState('exploring'); toast('유목 위를 천천히 탐색합니다');
-  }
-}
-function nextFromExplore() {
-  S.restT = S.pathT;
-  S.stateDur = 10 + Math.random() * 6;
-  setState('resting');
+  if (r < 0.42 && S.lightIdx !== 2) startBasking();
+  else if (r < 0.58 && S.hum < 82) startDrinking();
+  else startExploring();
 }
 function nextFromBasking() {
-  if (Math.random() < 0.32 && S.hum < 84) {
-    S.drinkPhase = 0; setState('drinking'); toast('습도 보충을 위해 물그릇으로 이동합니다 💧');
-    return;
-  }
-  S.restT = 0.70; S.pathT = 0.70;
-  S.stateDur = 12 + Math.random() * 6;
-  setState('resting');
+  if (Math.random() < 0.32 && S.hum < 84) { startDrinking(); toast('습도 보충을 위해 물그릇으로 이동합니다 💧'); return; }
+  startBranchTravel(0.70, 0.50);
+  toast('바스킹을 마치고 유목 아치로 돌아갑니다');
 }
 
 function initSpineOnBranch() {
@@ -2164,64 +2312,117 @@ function collideSpine() {
 }
 
 function updateSnake(dt, t) {
-  let speed = 0.5, wiggle = 0, wiggleFreq = 3.0;
+  S.stateT += dt;
+  let speed = 0, wiggle = 0, wiggleFreq = 3.0, steer = false;
+
+  // ---- waypoint bookkeeping: arrive or advance; watchdog so it can never orbit a point ----
+  if (S.route && !S.routeArrived) {
+    const route = S.route;
+    const last = S.routeIdx >= route.length - 1;
+    const dWp = spine[0].distanceTo(route[S.routeIdx]);
+    const arrR = last ? S.routeArriveR : 0.17;
+    if (dWp < arrR) {
+      if (last) { S.routeArrived = true; if (S.routeEndT !== null) S.restT = S.routeEndT; }
+      else { S.routeIdx++; S.wpT = 0; }
+    } else {
+      S.wpT += dt;
+      if (S.wpT > 3.6) {
+        if (last) { S.routeArrived = true; if (S.routeEndT !== null) S.restT = S.routeEndT; }
+        else S.routeIdx++;
+        S.wpT = 0;
+      }
+    }
+  }
+  const moving = !!(S.route && !S.routeArrived);
 
   switch (S.state) {
     case 'resting': {
-      perchAt(S.restT + Math.sin(t * 0.35) * 0.012, TARGET);
-      speed = 0.55;
-      S.stateT += dt;
+      // calm drape: no target chasing at all — breathing + head micro-sway only
       if (S.stateT > S.stateDur) nextFromRest();
       break;
     }
-    case 'exploring': {
-      S.pathT = clamp(S.pathT + S.pathDir * dt * 0.042, 0.64, 0.92);
-      if (S.pathT >= 0.92) S.pathDir = -1; else if (S.pathT <= 0.64) S.pathDir = 1;
-      perchAt(S.pathT, TARGET);
-      speed = 0.58; wiggle = 0.12; wiggleFreq = 2.6;
-      S.stateT += dt;
-      if (S.stateT > 16) nextFromExplore();
+    case 'basking': {
+      if (S.phase === 0) {
+        if (moving) {
+          TARGET.copy(S.route[S.routeIdx]); speed = S.routeSpeed;
+          wiggle = S.routeWiggle; wiggleFreq = S.routeFreq; steer = true;
+        } else {
+          S.phase = 1; S.stateT = 0; S.restT = SPOT.BASK; toast('바스킹 스폿 도착 — 몸을 데웁니다 ☀️');
+        }
+      } else if (S.stateT > 22) {
+        nextFromBasking();
+      }
       break;
     }
-    case 'basking': {
-      perchAt(0.175 + Math.sin(t * 0.3) * 0.01, TARGET);
-      speed = 0.58; wiggle = 0.10; wiggleFreq = 2.4;
-      S.stateT += dt;
-      if (S.stateT > 22) nextFromBasking();
+    case 'exploring': {
+      if (moving) {
+        TARGET.copy(S.route[S.routeIdx]); speed = S.routeSpeed;
+        wiggle = S.routeWiggle; wiggleFreq = S.routeFreq; steer = true;
+      } else {
+        clearRoute(); S.restT = S.exploreT; S.stateDur = 10 + Math.random() * 6;
+        setState('resting'); toast('유목 위에 자리 잡고 휴식합니다');
+      }
+      if (S.stateT > 30) { clearRoute(); S.restT = S.exploreT; S.stateDur = 10 + Math.random() * 6; setState('resting'); }
       break;
     }
     case 'drinking': {
-      S.stateT += dt;
-      if (S.drinkPhase === 0) {
-        TARGET.set(0.99, -0.10, 0.55); speed = 0.48; wiggle = 0.14; wiggleFreq = 2.4;
-        if (spine[0].distanceTo(TARGET) < 0.18 || S.stateT > 8) { S.drinkPhase = 1; S.stateT = 0; triggerRipple(); }
-      } else if (S.drinkPhase === 1) {
-        TARGET.set(1.17, -0.242, 0.55); speed = 0.35; wiggle = 0;
-        if (S.stateT > 2.6) { S.drinkPhase = 2; S.stateT = 0; S.restT = 0.68; S.pathT = 0.68; }
-      } else {
-        perchAt(S.restT, TARGET); speed = 0.55; wiggle = 0.12; wiggleFreq = 2.4;
-        if (spine[0].distanceTo(TARGET) < 0.45 || S.stateT > 11) { S.stateDur = 11 + Math.random() * 6; setState('resting'); }
+      if (S.drinkPhase === 0) {          // travelling down to the water dish rim
+        if (moving) {
+          TARGET.copy(S.route[S.routeIdx]); speed = S.routeSpeed;
+          wiggle = S.routeWiggle; wiggleFreq = S.routeFreq; steer = true;
+        } else {
+          S.drinkPhase = 1; S.stateT = 0; triggerRipple();
+        }
+        if (S.stateT > 30) { clearRoute(); S.drinkPhase = 1; S.stateT = 0; triggerRipple(); }
+      } else if (S.drinkPhase === 1) {   // dipping snout into the dish
+        if (S.stateT > 2.8) {
+          S.drinkPhase = 2; S.stateT = 0;
+          setRoute(ascendRoute(0.74), { speed: 0.46, wiggle: 0.10, freq: 2.4, endT: 0.74, arriveR: 0.10 });
+        }
+      } else {                           // climbing back up onto the driftwood
+        if (moving) {
+          TARGET.copy(S.route[S.routeIdx]); speed = S.routeSpeed;
+          wiggle = S.routeWiggle; wiggleFreq = S.routeFreq; steer = true;
+        } else {
+          clearRoute(); S.restT = 0.74; S.stateDur = 11 + Math.random() * 6;
+          setState('resting'); toast('수분 보충 완료 — 유목으로 복귀합니다');
+        }
+        if (S.stateT > 18) { clearRoute(); S.restT = 0.74; S.stateDur = 11 + Math.random() * 6; setState('resting'); }
       }
       break;
     }
     case 'stalking': {
-      TARGET.copy(MOUSE.group.position); TARGET.y = SOIL_Y + radNow[0] * 0.95;
-      speed = 1.25; wiggle = 0.36; wiggleFreq = 5.5;
-      if (spine[0].distanceTo(MOUSE.group.position) < 0.86) { setState('strikePose'); toast('S자 타격 자세… 숨 죽이는 중!'); }
+      if (S.phase === 0) {               // descending from the branch onto the substrate
+        if (moving) {
+          TARGET.copy(S.route[S.routeIdx]); speed = 0.85;
+          wiggle = 0.14; wiggleFreq = 3.2; steer = true;
+        } else { clearRoute(); S.phase = 1; S.stateT = 0; }
+        if (S.stateT > 14) { clearRoute(); S.phase = 1; }
+      } else {                           // chasing the fleeing mouse
+        TARGET.copy(MOUSE.group.position); TARGET.y = SOIL_Y + radNow[0] * 0.95;
+        speed = 1.25; wiggle = 0.36; wiggleFreq = 5.5; steer = true;
+        if (spine[0].distanceTo(MOUSE.group.position) < 0.86) {
+          clearRoute(); setState('strikePose'); toast('S자 타격 자세… 숨 죽이는 중!');
+        }
+      }
       break;
     }
     case 'strikePose': {
-      S.stateT += dt;
-      _tv.copy(MOUSE.group.position).sub(spine[0]).normalize();
-      TARGET.copy(spine[0]).addScaledVector(_tv, -0.15); TARGET.y += 0.07;
-      speed = 0.55;
+      // wind-up: recoil along the body axis while keeping eyes locked on the prey
+      _tv.copy(MOUSE.group.position).sub(spine[0]); _tv.y = 0;
+      if (_tv.lengthSq() > 1e-6) {
+        _tv.normalize();
+        HEAD_DIR.lerp(_tv, 1 - Math.exp(-dt * 12));
+        if (HEAD_DIR.lengthSq() < 1e-8) HEAD_DIR.copy(_tv);
+        HEAD_DIR.normalize();
+      }
+      spine[0].addScaledVector(HEAD_DIR, -0.42 * dt);
       if (S.stateT > 0.55) { setState('striking'); toast('덥석!! 전광석화 타격 ⚡'); }
       break;
     }
     case 'striking': {
-      S.stateT += dt;
       TARGET.copy(MOUSE.group.position); TARGET.y = SOIL_Y + radNow[0] * 0.95;
-      speed = 3.8;
+      speed = 3.8; steer = true;
       if (spine[0].distanceTo(MOUSE.group.position) < 0.27 || S.stateT > 0.85) {
         S.coilAngle = Math.atan2(spine[0].z - MOUSE.group.position.z, spine[0].x - MOUSE.group.position.x);
         setState('coiling'); toast('포획 성공! 휘감아 삼키는 중…');
@@ -2229,21 +2430,22 @@ function updateSnake(dt, t) {
       break;
     }
     case 'coiling': {
-      S.stateT += dt; S.coilAngle += dt * 8.5;
-      TARGET.set(MOUSE.group.position.x + Math.cos(S.coilAngle) * 0.21, SOIL_Y + 0.09, MOUSE.group.position.z + Math.sin(S.coilAngle) * 0.21);
-      speed = 1.9;
+      // deliberate constriction coil around the caught prey (short, centered on the mouse)
+      S.coilAngle += dt * 5.5;
+      TARGET.set(MOUSE.group.position.x + Math.cos(S.coilAngle) * 0.20, SOIL_Y + 0.09, MOUSE.group.position.z + Math.sin(S.coilAngle) * 0.20);
+      speed = 1.15; steer = true;
       if (S.stateT > 2.0) setState('swallowing');
       break;
     }
     case 'swallowing': {
-      S.stateT += dt;
       TARGET.copy(MOUSE.group.position); TARGET.y = SOIL_Y + 0.07;
-      speed = 0.3;
+      speed = 0.35; steer = true;
       MOUSE.scaleCur = MOUSE.baseScale * (1 - 0.85 * clamp(S.stateT / 1.5, 0, 1));
       S.bulgeU = 0.035; S.bulgeAmp = 0.08 * clamp(S.stateT / 1.2, 0, 1);
       if (S.stateT > 1.55) {
         MOUSE.group.visible = false; MOUSE.scaleCur = MOUSE.baseScale;
         S.digestStart = performance.now(); S.digestDur = S.preyDur;
+        setRoute(ascendRoute(0.74), { speed: 0.50, wiggle: 0.10, freq: 2.4, endT: 0.74, arriveR: 0.10 });
         setState('digesting'); toast('꿀꺽! 유목 위로 올라가 소화 중 👅');
       }
       break;
@@ -2252,9 +2454,12 @@ function updateSnake(dt, t) {
       const el = performance.now() - S.digestStart, p = clamp(el / S.digestDur, 0, 1);
       S.bulgeU = 0.04 + p * 0.48;
       S.bulgeAmp = 0.085 * smooth(0.0, 0.04, p) * (1 - smooth(0.92, 1.0, p));
-      perchAt(S.restT + Math.sin(t * 0.4) * 0.01, TARGET);
-      speed = 0.55; wiggle = 0.06;
+      if (moving) {
+        TARGET.copy(S.route[S.routeIdx]); speed = S.routeSpeed;
+        wiggle = S.routeWiggle; wiggleFreq = S.routeFreq; steer = true;
+      }
       if (p >= 1) {
+        clearRoute();
         S.bulgeAmp = 0; S.bulgeU = -1; S.digestDur = 0;
         S.stateDur = 12 + Math.random() * 6;
         setState('resting'); toast('소화 완료! ✨');
@@ -2263,25 +2468,28 @@ function updateSnake(dt, t) {
     }
   }
 
-  // ---- steer the head ----
-  _to.copy(TARGET).sub(spine[0]);
-  const distT = _to.length();
-  if (distT > 0.0001) {
-    _to.multiplyScalar(1 / distT);
-    if (wiggle > 0 && distT > 0.16) {
-      _side.crossVectors(_to, UPW);
-      if (_side.lengthSq() > 1e-6) {
-        _side.normalize();
-        _to.addScaledVector(_side, Math.sin(t * wiggleFreq * 2.0) * wiggle).normalize();
+  // ---- steer the head along the active waypoint only when a move is under way ----
+  if (steer) {
+    _to.copy(TARGET).sub(spine[0]);
+    const distT = _to.length();
+    if (distT > 0.0001) {
+      _to.multiplyScalar(1 / distT);
+      if (wiggle > 0 && distT > 0.34) {
+        _side.crossVectors(_to, UPW);
+        if (_side.lengthSq() > 1e-6) {
+          _side.normalize();
+          const fade = smooth(0.34, 0.78, distT);
+          _to.addScaledVector(_side, Math.sin(t * wiggleFreq * 2.0) * wiggle * fade).normalize();
+        }
       }
+      const turn = 1 - Math.exp(-dt * (speed > 2.5 ? 24 : 7.5));
+      HEAD_DIR.lerp(_to, turn);
+      if (HEAD_DIR.lengthSq() < 1e-8) HEAD_DIR.copy(_to);
+      HEAD_DIR.normalize();
     }
-    const turn = 1 - Math.exp(-dt * (speed > 2.5 ? 24 : 7.5));
-    HEAD_DIR.lerp(_to, turn);
-    if (HEAD_DIR.lengthSq() < 1e-8) HEAD_DIR.copy(_to);
-    HEAD_DIR.normalize();
+    const step = Math.min(speed * dt, distT + 0.0004);
+    spine[0].addScaledVector(HEAD_DIR, step);
   }
-  const step = Math.min(speed * dt, distT + 0.0004);
-  spine[0].addScaledVector(HEAD_DIR, step);
 
   // ---- follow-the-leader chain + constraints ----
   const seg = SPECIES[curKey].seg;
@@ -2517,7 +2725,7 @@ function wireUI() {
       MOUSE.group.scale.setScalar(MOUSE.scaleCur);
       MOUSE.group.position.set((Math.random() - 0.5) * 2.2, SOIL_Y + 0.055 * MOUSE.scaleCur, 0.45);
       MOUSE.tx = MOUSE.group.position.x; MOUSE.tz = MOUSE.group.position.z; MOUSE.retargetT = 0.2;
-      setState('stalking'); toast('쥐 투입! 바닥을 도망치는 쥐를 추격합니다 🐭💨');
+      startHunt();
       initAudio(); audioResume();
     };
   });
@@ -2598,13 +2806,13 @@ function animate() {
 // SECTION 12 — BOOT SEQUENCE
 // =====================================================================
 async function initApp() {
-  setBoot(0.05, '키드 비늘 PBR 텍스처 3종 생성 중… (albedo · normal · roughness)'); await tick();
-  TEX.scales = { insularis: makeScaleSet('insularis'), boa: makeScaleSet('boa'), gtp: makeScaleSet('gtp') };
-  setBoot(0.22, '1024px 코르크 벽면 · 유목 수피 텍스처 생성 중…'); await tick();
+  setBoot(0.06, '실사 비늘 사진 PBR 세트 불러오는 중… (albedo · normal · roughness)'); await tick();
+  await loadAllSnakeTextures();
+  setBoot(0.26, '1024px 코르크 벽면 · 유목 수피 텍스처 생성 중…'); await tick();
   TEX.cork = makeCorkSet(); TEX.bark = makeBarkSet();
-  setBoot(0.42, '코코피트 · 월넛 · 이끼 · 슬레이트 텍스처 생성 중…'); await tick();
+  setBoot(0.44, '코코피트 · 월넛 · 이끼 · 슬레이트 텍스처 생성 중…'); await tick();
   TEX.soil = makeSoilSet(); TEX.walnut = makeWalnutSet(); TEX.moss = makeMossSet(); TEX.stone = makeStoneSet();
-  setBoot(0.54, '식물 잎맥 노멀맵 · 브로멜리아드 · 눈 텍스처 생성 중…'); await tick();
+  setBoot(0.56, '식물 잎맥 노멀맵 · 브로멜리아드 · 눈 텍스처 생성 중…'); await tick();
   TEX.leaf = makeLeafSet(); TEX.brom = makeBromeliadSet(); TEX.dryLeaf = makeDryLeafSet();
   TEX.mesh = { map: makeMeshTexture() };
   TEX.eye = {
@@ -2612,17 +2820,18 @@ async function initApp() {
     boa: makeEyeTexture('#f1f5f9', '#94a3b8', '#1e293b'),
     gtp: makeEyeTexture('#ffcf5a', '#d98a14', '#5a3206')
   };
-  setBoot(0.66, '사육장 · 유목 · 식물 · 조명 구성 중…'); await tick();
+  setBoot(0.68, '사육장 · 유목 · 식물 · 조명 구성 중…'); await tick();
   buildScene();
-  setBoot(0.78, '연속 관형 몸통 · 해부학적 머리 · GLSL 셰이더 컴파일…'); await tick();
+  setBoot(0.80, '연속 관형 몸통 · 해부학적 머리 · GLSL 셰이더 컴파일…'); await tick();
   buildSnakeAndHeads();
-  setBoot(0.88, '생체역학 시뮬레이션 · FSM 초기화…'); await tick();
+  setBoot(0.90, '생체역학 시뮬레이션 · FSM 초기화…'); await tick();
   initSpineOnBranch();
   applyLightPhase(0);
   applySpecies('insularis');
   wireUI();
+  clearRoute();
   setState('resting', true);
-  S.restT = 0.78; S.pathT = 0.78; S.stateDur = 14; S.stateT = 0;
+  S.restT = 0.78; S.stateDur = 14; S.stateT = 0;
   drawThermo(S.warm, S.cool, S.hum, '주간');
   setBoot(0.96, '첫 프레임 렌더링…'); await tick();
   animate();
@@ -2640,8 +2849,10 @@ window.__viv = {
   headPos: () => spine[0].toArray(),
   setSpecies: (k) => applySpecies(k),
   setLight: (i) => applyLightPhase(i),
-  startHunt: (t) => { S.preyType = t || 'fuzzy'; S.preyDur = 30000; MOUSE.baseScale = 1.0; MOUSE.scaleCur = 1.0; MOUSE.speed = 0.86; MOUSE.group.visible = true; MOUSE.group.position.set(0.2, SOIL_Y + 0.06, 0.45); MOUSE.tx = 0.2; MOUSE.tz = 0.45; MOUSE.retargetT = 0.2; setState('stalking'); },
-  setState: (st) => { if (st === 'basking') setState('basking'); else if (st === 'drinking') { S.drinkPhase = 0; setState('drinking'); } else if (st === 'exploring') { S.pathT = S.restT; S.pathDir = -1; setState('exploring'); } },
+  routeInfo: () => ({ state: S.state, restT: +S.restT.toFixed(3), phase: S.phase, drinkPhase: S.drinkPhase, wp: S.routeIdx, nWp: S.route ? S.route.length : 0, arrived: S.routeArrived, head: spine[0].toArray(), dir: HEAD_DIR.toArray() }),
+  perch: (t) => perchAt(t, new THREE.Vector3()).toArray(),
+  startHunt: (t) => { S.preyType = t || 'fuzzy'; S.preyDur = 30000; MOUSE.baseScale = 1.0; MOUSE.scaleCur = 1.0; MOUSE.speed = 0.86; MOUSE.group.visible = true; MOUSE.group.position.set(0.2, SOIL_Y + 0.06, 0.45); MOUSE.tx = 0.2; MOUSE.tz = 0.45; MOUSE.retargetT = 0.2; startHunt(); },
+  setState: (st) => { if (st === 'basking') startBasking(); else if (st === 'drinking') startDrinking(); else if (st === 'exploring') startExploring(); else if (st === 'resting') { clearRoute(); S.stateDur = 40; S.stateT = 0; setState('resting'); } },
   mist: () => { S.hum = Math.min(96, S.hum + 8); S.mistBurst = 1.0; },
   camera: (x, y, z, tx, ty, tz) => { camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); }
 };
