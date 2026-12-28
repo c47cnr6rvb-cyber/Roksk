@@ -1699,7 +1699,7 @@ const SPECIES = {
     roughness: 0.30, clearcoat: 0.85, clearcoatRoughness: 0.15, metalness: 0.06, envInt: 1.35,
     irid: 0.16, sss: 0.22, sssColor: [0.18, 0.80, 1.00],
     belly: 0.70, bellyColor: [0.82, 0.96, 0.74], dorsal: 0.0, markColor: [0.80, 0.95, 0.82],
-    aniso: 0.28, around: 3.0, along: 23.0,
+    aniso: 0.28, around: 3.0, along: 23.0, headTint: [0.70, 0.93, 0.95],
     pmap: { x0: -0.5111, xlen: 0.8816, v0: 0.51613, vz: -2.5885 }
   },
   boa: {
@@ -1708,7 +1708,7 @@ const SPECIES = {
     roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.07, metalness: 0.16, envInt: 1.60,
     irid: 0.62, sss: 0.04, sssColor: [0.50, 0.50, 0.60],
     belly: 0.10, bellyColor: [0.14, 0.16, 0.19], dorsal: 0.0, markColor: [0.20, 0.20, 0.25],
-    aniso: 0.42, around: 3.0, along: 17.0,
+    aniso: 0.42, around: 3.0, along: 17.0, headTint: [0.72, 0.80, 0.84],
     pmap: { x0: -0.4420, xlen: 0.8977, v0: 0.50526, vz: -3.4402 }
   },
   gtp: {
@@ -1717,7 +1717,7 @@ const SPECIES = {
     roughness: 0.30, clearcoat: 0.72, clearcoatRoughness: 0.18, metalness: 0.04, envInt: 1.25,
     irid: 0.07, sss: 0.26, sssColor: [0.62, 0.95, 0.30],
     belly: 0.74, bellyColor: [0.95, 0.88, 0.46], dorsal: 0.30, markColor: [0.78, 0.92, 0.86],
-    aniso: 0.26, around: 2.0, along: 10.0,
+    aniso: 0.26, around: 2.0, along: 10.0, headTint: [0.90, 0.99, 1.00],
     pmap: { x0: -0.32064, xlen: 0.67872, v0: 0.51786, vz: -2.5772 }
   }
 };
@@ -1912,6 +1912,7 @@ function applySpecies(key) {
   const rpx = sp.around / AROUND_REP, rpy = sp.along / ALONG_REP;
   [st.map, st.normalMap, st.roughnessMap].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rpx, rpy); });
   SNAKE_U.uAroundRep.value = sp.around; SNAKE_U.uAlongRep.value = sp.along;
+  if (sp.headTint) headMat.color.setRGB(sp.headTint[0], sp.headTint[1], sp.headTint[2]); else headMat.color.setRGB(1, 1, 1);
   [bodyMat, headMat].forEach((m) => {
     m.roughness = 1.0; m.metalness = sp.metalness; m.clearcoat = sp.clearcoat; m.clearcoatRoughness = sp.clearcoatRoughness;
     m.envMapIntensity = sp.envInt;
@@ -2161,22 +2162,27 @@ function branchRoute(fromT, toT) {
   return pts;
 }
 function descendRoute(fromT) {
-  const pts = branchRoute(fromT, SPOT.FORK);
-  pts.push(new THREE.Vector3(1.14, 0.74, 0.12));
-  pts.push(new THREE.Vector3(1.05, 0.30, 0.32));
-  pts.push(new THREE.Vector3(1.01, -0.06, 0.46));
-  pts.push(new THREE.Vector3(1.045, -0.165, 0.53));
+  // walk along the driftwood top to t=0.74 (directly left of the water dish), then step off the FRONT
+  // of the branch and down onto the substrate at the dish rim
+  const pts = branchRoute(fromT, 0.74);
+  pts.push(new THREE.Vector3(1.02, 1.08, 0.16));
+  pts.push(new THREE.Vector3(1.00, 0.72, 0.26));
+  pts.push(new THREE.Vector3(0.99, 0.30, 0.36));
+  pts.push(new THREE.Vector3(1.00, -0.08, 0.46));
+  pts.push(new THREE.Vector3(1.05, -0.185, 0.54));
   pts.push(new THREE.Vector3(1.075, -0.195, 0.55));
   return pts;
 }
 function ascendRoute(toT) {
   const pts = [
-    new THREE.Vector3(1.06, -0.15, 0.50),
-    new THREE.Vector3(1.04, 0.00, 0.40),
-    new THREE.Vector3(1.14, 0.36, 0.22),
-    new THREE.Vector3(1.06, 0.80, 0.02)
+    new THREE.Vector3(1.05, -0.16, 0.50),
+    new THREE.Vector3(1.01, 0.02, 0.42),
+    new THREE.Vector3(1.00, 0.42, 0.30),
+    new THREE.Vector3(1.02, 0.86, 0.22),
+    new THREE.Vector3(1.02, 1.12, 0.14),
+    perchAt(0.74, new THREE.Vector3())
   ];
-  branchRoute(SPOT.FORK, toT).forEach((p) => pts.push(p));
+  branchRoute(0.74, toT).forEach((p) => pts.push(p));
   return pts;
 }
 function setRoute(pts, opt) {
