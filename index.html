@@ -655,6 +655,7 @@ function makeBromeliadSet() {
       r = lerp(r, 214, midH * 0.45); g = lerp(g, 196, midH * 0.45); b = lerp(b, 84, midH * 0.45);
       const edge = smooth(0.82, 1.0, uc);
       r = lerp(r, 236, edge * 0.35); g = lerp(g, 198, edge * 0.35); b = lerp(b, 212, edge * 0.35);
+      r *= 0.84; g *= 0.88; b *= 0.84;
       const o = (y * S + x) * 4;
       dA[o] = clamp(r, 0, 255); dA[o + 1] = clamp(g, 0, 255); dA[o + 2] = clamp(b, 0, 255); dA[o + 3] = 255;
     }
@@ -813,7 +814,7 @@ function makeEnvCanvas() {
   // low cool accent left
   radial(50, 330, 150, [[0, 'rgba(70,125,165,0.45)'], [1, 'rgba(60,100,140,0)']]);
   // warm floor bounce
-  radial(512, 415, 320, [[0, 'rgba(130,86,48,0.42)'], [0.6, 'rgba(80,52,30,0.16)'], [1, 'rgba(60,40,25,0)']]);
+  radial(512, 415, 320, [[0, 'rgba(110,76,46,0.22)'], [0.6, 'rgba(70,48,30,0.08)'], [1, 'rgba(60,40,25,0)']]);
   // tiny sparkle highlights (gives wet scales crisp glints)
   for (let i = 0; i < 26; i++) {
     const px = 120 + hash2(i, 21) * 800, py = 60 + hash2(i, 33) * 150, pr = 5 + hash2(i, 45) * 9;
@@ -1215,8 +1216,8 @@ function buildScene() {
   });
 
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: C(0x05161c), metalness: 0.0, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.02,
-    transparent: true, opacity: 0.92, envMapIntensity: 1.35, side: THREE.DoubleSide
+    color: C(0x082a35), metalness: 0.0, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03,
+    transparent: true, opacity: 0.93, envMapIntensity: 1.25, side: THREE.DoubleSide
   });
   waterMat.defines = { USE_WATER: 1 };
   patchMaterial(waterMat, { key: 'water', uniforms: WATER_U });
@@ -1472,6 +1473,7 @@ function buildScene() {
   // ---------- bromeliad rosette ----------
   const bromGroup = new THREE.Group();
   bromGroup.position.set(-1.42, SOIL_Y - 0.01, 0.72);
+  bromGroup.scale.setScalar(0.88);
   scene.add(bromGroup);
   const addBromRing = (n, len, wid, tilt, droop, offA, baseY, seedK) => {
     for (let i = 0; i < n; i++) {
@@ -1690,7 +1692,7 @@ const SPECIES = {
     roughness: 0.30, clearcoat: 0.85, clearcoatRoughness: 0.15, metalness: 0.06, envInt: 1.35,
     irid: 0.16, sss: 0.22, sssColor: [0.18, 0.80, 1.00],
     belly: 0.75, bellyColor: [0.80, 0.96, 0.72], dorsal: 0.0, markColor: [0.80, 0.95, 0.82],
-    aniso: 0.38
+    aniso: 0.28
   },
   boa: {
     name: 'IMG 보아', title: 'IMG 보아 (Black & Rainbow) 3D',
@@ -1698,7 +1700,7 @@ const SPECIES = {
     roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.07, metalness: 0.16, envInt: 1.60,
     irid: 0.85, sss: 0.05, sssColor: [0.50, 0.50, 0.60],
     belly: 0.12, bellyColor: [0.16, 0.18, 0.21], dorsal: 0.0, markColor: [0.20, 0.20, 0.25],
-    aniso: 0.52
+    aniso: 0.42
   },
   gtp: {
     name: '그린 트리 파이톤', title: '그린 트리 파이톤 3D',
@@ -1706,7 +1708,7 @@ const SPECIES = {
     roughness: 0.30, clearcoat: 0.72, clearcoatRoughness: 0.18, metalness: 0.04, envInt: 1.25,
     irid: 0.07, sss: 0.26, sssColor: [0.62, 0.95, 0.30],
     belly: 0.78, bellyColor: [0.95, 0.88, 0.46], dorsal: 0.55, markColor: [0.78, 0.92, 0.86],
-    aniso: 0.36
+    aniso: 0.26
   }
 };
 let curKey = 'insularis';
@@ -2633,7 +2635,8 @@ window.__viv = {
   fps: () => fpsVal,
   perf: () => ({ fps: +fpsVal.toFixed(1), frameMs: +frameMs.toFixed(1), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   errors: () => window.__vivErrors,
-  info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
+  info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, programs: renderer.info.programs ? renderer.info.programs.length : -1 }),
+  advance: (secs) => { const st = 0.05; const n = Math.max(1, Math.ceil(secs / st)); for (let i = 0; i < n; i++) { S.time += st; computeRadii(S.time); updateSnake(st, S.time); updateMouse(st, S.time); } updateEnv(secs, S.time); updateSnakeMesh(S.time, st); updateDustMist(secs, S.time); return S.state; },
   headPos: () => spine[0].toArray(),
   setSpecies: (k) => applySpecies(k),
   setLight: (i) => applyLightPhase(i),
