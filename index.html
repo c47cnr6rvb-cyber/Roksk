@@ -39,6 +39,18 @@
 
   /* ============ STAGE / LIVE VIDEO LAYERS ============ */
   #stage{ position:absolute; inset:0; overflow:hidden; background:#05090b; }
+  #backdrop{
+    position:absolute; inset:-8%; background-size:cover; background-position:center;
+    filter:blur(46px) brightness(.46) saturate(1.12); transform:scale(1.12);
+    opacity:0; transition:opacity .9s ease; pointer-events:none;
+  }
+  #app.fit-portrait #backdrop{ opacity:1; }
+  /* landscape viewport + portrait clip: show the full macro frame centered over a blurred poster backdrop */
+  #app.fit-portrait .vid{
+    inset:auto; top:0; left:50%; height:100%; width:auto; aspect-ratio:9 / 16;
+    transform:translateX(-50%); object-fit:cover;
+    box-shadow:0 0 80px 10px rgba(0,0,0,.55);
+  }
   #media{
     position:absolute; inset:0; background:#05090b;
     filter:none; transition:filter 1.6s ease;
@@ -332,6 +344,7 @@
 
   <!-- ===== FULL-BLEED LIVE VIDEO STAGE ===== -->
   <div id="stage">
+    <div id="backdrop"></div>
     <div id="media">
       <video id="vA" class="vid" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture></video>
       <video id="vB" class="vid" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture></video>
@@ -701,6 +714,15 @@
     $('#actBask').classList.toggle('active', S.bask || k === 'bask');
     applyVisuals();
   }
+
+  function applyFit() {
+    var sp = SPECIES[S.species];
+    var wideViewport = (window.innerWidth / Math.max(1, window.innerHeight)) > 0.95;
+    var letterbox = wideViewport && sp.id !== 'gtp';
+    $('#app').classList.toggle('fit-portrait', letterbox);
+    $('#backdrop').style.backgroundImage = 'url(' + sp.poster + ')';
+  }
+  window.addEventListener('resize', applyFit);
 
   function flash() {
     var el = $('#flash');
@@ -1100,6 +1122,7 @@
     spName.textContent = sp.name;
     spLatin.textContent = sp.latin;
     layers.forEach(function (v) { v.style.objectPosition = sp.pos; });
+    applyFit();
     if (S.digest[id] && S.digest[id].end <= Date.now()) S.digest[id] = null;
     updateDigestUI();
     buildSheet();
@@ -1213,6 +1236,7 @@
     setState('idle');
     snapTelemetry();
     applyVisuals();
+    applyFit();
 
     // boot: load the first clip into layer A
     var v = layers[0];
