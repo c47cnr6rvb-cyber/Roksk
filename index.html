@@ -445,7 +445,7 @@ function makeCorkSet() {
     for (let x = 0; x < S; x++) {
       const u = x / S;
       const warp = fbm2(u * 4.5 + 2.1, v * 2.2 + 5.3, 3);
-      const plate = fbm2(u * 10.0 + warp * 2.4, v * 3.4 + warp * 0.8, 3);
+      const plate = fbm2(u * 13.0 + warp * 2.6, v * 2.6 + warp * 0.9, 3);
       const ridge = 1.0 - Math.abs(plate * 2.0 - 1.0);
       const fissure = smooth(0.74, 0.97, ridge);
       const crack = 1.0 - fissure;
@@ -457,10 +457,10 @@ function makeCorkSet() {
       h = clamp(h, 0, 1);
       hf[y * S + x] = h;
       const hh = clamp(h * 1.12, 0, 1);
-      const shade = 0.35 + 0.65 * crack;
-      let r = lerp(24, 132, hh) * shade + 14 * fine * crack;
-      let g = lerp(16, 92, hh) * shade + 8 * fine * crack;
-      let b = lerp(10, 60, hh) * shade;
+      const shade = 0.22 + 0.78 * crack;
+      let r = lerp(26, 150, hh) * shade + 14 * fine * crack;
+      let g = lerp(17, 104, hh) * shade + 8 * fine * crack;
+      let b = lerp(10, 66, hh) * shade;
       const mossN = fbm2(u * 5.2 + 11.7, v * 3.8 + 2.9, 3);
       const moss = smooth(0.63, 0.77, mossN * (0.78 + 0.30 * fine)) * (0.55 + 0.45 * (1 - smooth(0.0, 0.25, v))) * 0.85;
       r = lerp(r, lerp(34, 108, fine), moss);
@@ -471,7 +471,7 @@ function makeCorkSet() {
     }
   }
   xA.putImageData(imgA, 0, 0);
-  const normalCanvas = heightToNormalCanvas(hf, S, S, 6.5, false, false);
+  const normalCanvas = heightToNormalCanvas(hf, S, S, 7.5, false, false);
   const roughCanvas = grayCanvasToRoughCanvas(hf, S, S, 0.98, 0.22);
   return {
     map: toTexture(cA, true, false),
@@ -536,9 +536,9 @@ function makeSoilSet() {
     const v = y / S;
     for (let x = 0; x < S; x++) {
       const u = x / S;
-      const base = pfbm(u, v, 6, 6, 4);
-      const fiber = pfbm(u, v, 3, 46, 2);
-      const fiber2 = pfbm(u, v, 46, 3, 2);
+      const base = pfbm(u, v, 8, 8, 4);
+      const fiber = pfbm(u, v, 9, 26, 2);
+      const fiber2 = pfbm(u, v, 24, 9, 2);
       const fine = pfbm(u, v, 26, 26, 2);
       const wisp = Math.max(smooth(0.58, 0.78, fiber), smooth(0.62, 0.82, fiber2));
       const chip = smooth(0.80, 0.90, vnoise(u * 110.0, v * 110.0));
@@ -885,14 +885,15 @@ const FRAG_TAIL = `
 		float ndv = clamp(dot(Nw, Vw), 0.0, 1.0);
 		float fres = pow(1.0 - ndv, 2.6);
 		#ifdef USE_IRID
-			float phase = fres * 1.5 + ndv * 0.65 + vWPos.y * 0.24 + sin(vWPos.x * 1.9 + vWPos.z * 1.4) * 0.09 + uTime * 0.03;
-			vec3 filmA = 0.5 + 0.5 * cos(6.2831853 * (phase * 1.25 + vec3(0.0, 0.33, 0.67)));
+			float iridF = pow(1.0 - ndv, 3.3);
+			float phase = iridF * 1.9 + ndv * 0.45 + vWPos.y * 0.32 + sin(vWPos.x * 1.9 + vWPos.z * 1.4) * 0.10 + uTime * 0.04;
+			vec3 filmA = 0.5 + 0.5 * cos(6.2831853 * (phase * 1.20 + vec3(0.0, 0.33, 0.67)));
 			vec3 filmB = vec3(
 				0.5 + 0.5 * cos(6.2831853 * (phase + 0.92)),
 				0.5 + 0.5 * cos(6.2831853 * (phase + 0.50)),
 				0.5 + 0.5 * cos(6.2831853 * (phase + 0.06)));
 			vec3 rainbow = mix(filmA, filmB, 0.55);
-			outgoingLight += rainbow * (0.16 + 0.84 * fres) * uIrid * (0.45 + 0.55 * (1.0 - roughnessFactor)) * 1.15;
+			outgoingLight += rainbow * (0.04 + 0.96 * iridF) * uIrid * (0.40 + 0.60 * (1.0 - roughnessFactor));
 		#endif
 		#ifdef USE_SSS
 			float sssRim = pow(1.0 - ndv, 2.0);
@@ -904,8 +905,8 @@ const FRAG_TAIL = `
 			vec3 Hh = normalize(normalize(uKeyDir) + Vw);
 			float tdh = dot(normalize(vWTan), Hh);
 			float ndh = max(dot(Nw, Hh), 0.0);
-			float streak = pow(max(1.0 - tdh * tdh, 0.0), 34.0) * pow(ndh, 3.0);
-			outgoingLight += uKeyColor * streak * uAniso * 0.5;
+			float streak = pow(max(1.0 - tdh * tdh, 0.0), 64.0) * pow(ndh, 22.0);
+			outgoingLight += uKeyColor * streak * uAniso * 0.6;
 		#endif
 	}
 	gl_FragColor = vec4( outgoingLight, diffuseColor.a );
@@ -1215,7 +1216,7 @@ function buildScene() {
 
   const waterMat = new THREE.MeshPhysicalMaterial({
     color: C(0x05161c), metalness: 0.0, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.02,
-    transparent: true, opacity: 0.90, envMapIntensity: 2.4, side: THREE.DoubleSide
+    transparent: true, opacity: 0.92, envMapIntensity: 1.35, side: THREE.DoubleSide
   });
   waterMat.defines = { USE_WATER: 1 };
   patchMaterial(waterMat, { key: 'water', uniforms: WATER_U });
@@ -1396,7 +1397,7 @@ function buildScene() {
   REFS.COL = COL; REFS.COL_N = COL_N; REFS.perchAt = perchAt; REFS.mainBranch = mainBranch;
 
   // moss cushions on branch + moss mounds on soil (InstancedMesh)
-  const NMOSS = 24;
+  const NMOSS = 32;
   const mossGeo = new THREE.SphereGeometry(1, 14, 9);
   const moss = new THREE.InstancedMesh(mossGeo, mossMat, NMOSS);
   let mi = 0;
@@ -1414,12 +1415,12 @@ function buildScene() {
     tmpC.setHSL(0.235 + hash2(k, 35) * 0.03, 0.40, 0.19 + hash2(k, 37) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
   });
   // on soil
-  for (let k = 0; k < 16 && mi < NMOSS; k++) {
+  for (let k = 0; k < 26 && mi < NMOSS; k++) {
     const x = -2.05 + hash2(k, 41) * 4.1, z = -1.05 + hash2(k, 43) * 2.2;
     if (Math.hypot(x - 1.42, z - 0.55) < 0.66) continue;
     if (Math.hypot(x + 1.42, z - 0.72) < 0.55) continue;
-    const sx = 0.10 + hash2(k, 45) * 0.16, sz = 0.10 + hash2(k, 47) * 0.14, sy = 0.035 + hash2(k, 49) * 0.05;
-    dummy.position.set(x, SOIL_Y + sy * 0.40, z);
+    const sx = 0.065 + hash2(k, 45) * 0.10, sz = 0.065 + hash2(k, 47) * 0.09, sy = 0.05 + hash2(k, 49) * 0.055;
+    dummy.position.set(x, SOIL_Y + sy * 0.55, z);
     dummy.scale.set(sx, sy, sz); dummy.rotation.set(0, hash2(k, 51) * 3, 0);
     dummy.updateMatrix(); moss.setMatrixAt(mi, dummy.matrix);
     tmpC.setHSL(0.23 + hash2(k, 53) * 0.04, 0.42, 0.16 + hash2(k, 55) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
@@ -1687,7 +1688,7 @@ const SPECIES = {
     name: '블루 인슐라리스', title: '블루 인슐라리스 3D',
     baseR: 0.092, seg: 0.040,
     roughness: 0.30, clearcoat: 0.85, clearcoatRoughness: 0.15, metalness: 0.06, envInt: 1.35,
-    irid: 0.20, sss: 0.22, sssColor: [0.18, 0.80, 1.00],
+    irid: 0.16, sss: 0.22, sssColor: [0.18, 0.80, 1.00],
     belly: 0.75, bellyColor: [0.80, 0.96, 0.72], dorsal: 0.0, markColor: [0.80, 0.95, 0.82],
     aniso: 0.38
   },
@@ -1695,7 +1696,7 @@ const SPECIES = {
     name: 'IMG 보아', title: 'IMG 보아 (Black & Rainbow) 3D',
     baseR: 0.104, seg: 0.042,
     roughness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.07, metalness: 0.16, envInt: 1.60,
-    irid: 0.62, sss: 0.05, sssColor: [0.50, 0.50, 0.60],
+    irid: 0.85, sss: 0.05, sssColor: [0.50, 0.50, 0.60],
     belly: 0.12, bellyColor: [0.16, 0.18, 0.21], dorsal: 0.0, markColor: [0.20, 0.20, 0.25],
     aniso: 0.52
   },
@@ -1703,7 +1704,7 @@ const SPECIES = {
     name: '그린 트리 파이톤', title: '그린 트리 파이톤 3D',
     baseR: 0.096, seg: 0.040,
     roughness: 0.30, clearcoat: 0.72, clearcoatRoughness: 0.18, metalness: 0.04, envInt: 1.25,
-    irid: 0.08, sss: 0.26, sssColor: [0.62, 0.95, 0.30],
+    irid: 0.07, sss: 0.26, sssColor: [0.62, 0.95, 0.30],
     belly: 0.78, bellyColor: [0.95, 0.88, 0.46], dorsal: 0.55, markColor: [0.78, 0.92, 0.86],
     aniso: 0.36
   }
@@ -1779,7 +1780,7 @@ function buildSnakeAndHeads() {
   scene.add(snakeMesh);
 
   // ---- heads ----
-  tongueMat = new THREE.MeshStandardMaterial({ color: C(0xc63c5c), roughness: 0.35, metalness: 0.0, emissive: new THREE.Color(0x2a0710) });
+  tongueMat = new THREE.MeshStandardMaterial({ color: C(0x9c2a45), roughness: 0.40, metalness: 0.0, emissive: new THREE.Color(0x16040a) });
   pitMat = new THREE.MeshStandardMaterial({ color: C(0x05070a), roughness: 0.5, metalness: 0.1 });
   ['insularis', 'boa', 'gtp'].forEach((k) => {
     const h = buildHead(k);
@@ -1803,7 +1804,7 @@ function buildHead(kind) {
   const eyeCols = { insularis: '#e8a52a', boa: '#94a3b8', gtp: '#d98a14' };
   const eyeMat = new THREE.MeshPhysicalMaterial({
     map: eyeTex, roughness: 0.05, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02,
-    envMapIntensity: 2.6, emissive: new THREE.Color(eyeCols[kind]).convertSRGBToLinear(), emissiveIntensity: 0.18
+    envMapIntensity: 1.5, emissive: new THREE.Color(eyeCols[kind]).convertSRGBToLinear(), emissiveIntensity: 0.04
   });
   const part = (geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) => {
     const m = new THREE.Mesh(geo, mat);
@@ -1862,14 +1863,14 @@ function buildHead(kind) {
   // forked flicking tongue
   const tongue = new THREE.Group();
   tongue.position.set(snoutX, -0.006, 0);
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.010, 0.15, 6), tongueMat);
-  shaft.rotation.z = -Math.PI / 2; shaft.position.x = 0.075; tongue.add(shaft);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0060, 0.0085, 0.115, 6), tongueMat);
+  shaft.rotation.z = -Math.PI / 2; shaft.position.x = 0.0575; tongue.add(shaft);
   [-1, 1].forEach((sgn) => {
     const fork = new THREE.Group();
-    fork.position.set(0.148, 0, 0.004 * sgn);
+    fork.position.set(0.113, 0, 0.0035 * sgn);
     fork.rotation.y = 0.45 * sgn;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.075, 5), tongueMat);
-    tip.rotation.z = -Math.PI / 2; tip.position.x = 0.0375;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.058, 5), tongueMat);
+    tip.rotation.z = -Math.PI / 2; tip.position.x = 0.029;
     fork.add(tip); tongue.add(fork);
   });
   tongue.visible = false;
@@ -2561,11 +2562,13 @@ function wireUI() {
 // SECTION 11 — MAIN LOOP
 // =====================================================================
 const clock = new THREE.Clock();
-let fpsVal = 60, fpsAcc = 0, fpsN = 0;
+let fpsVal = 60, fpsAcc = 0, fpsN = 0, frameMs = 16.7;
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, clock.getDelta());
+  const raw = clock.getDelta();
+  const dt = Math.min(0.05, raw);
   const t = clock.elapsedTime;
+  frameMs = frameMs * 0.9 + Math.min(raw, 1.0) * 1000 * 0.1;
   TIME_U.value = t;
   S.time = t;
 
@@ -2580,7 +2583,7 @@ function animate() {
 
   renderer.render(scene, camera);
 
-  fpsAcc += dt; fpsN++;
+  fpsAcc += Math.min(raw, 1.0); fpsN++;
   if (fpsAcc >= 0.5) {
     fpsVal = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
     const f = $('fpsLabel');
@@ -2628,6 +2631,7 @@ window.__viv = {
   species: () => curKey,
   light: () => S.lightIdx,
   fps: () => fpsVal,
+  perf: () => ({ fps: +fpsVal.toFixed(1), frameMs: +frameMs.toFixed(1), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   errors: () => window.__vivErrors,
   info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   headPos: () => spine[0].toArray(),
