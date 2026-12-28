@@ -373,9 +373,9 @@ function grayCanvasToRoughCanvas(hf, w, hgt, base, span) {
 
 // ---- 2.1 Snake keeled overlapping scale tiles (512, tile 6 cols x 8 rows) ----
 const SCALE_PAL = {
-  insularis: { light: '#68e2fa', mid: '#0e93c4', mid2: '#0a6b96', dark: '#04374f', edge: '#02192a', keel: '#d2f8ff' },
-  boa:       { light: '#3b4552', mid: '#13181f', mid2: '#0b0e13', dark: '#020304', edge: '#000000', keel: '#63758c' },
-  gtp:       { light: '#56dc72', mid: '#188a3d', mid2: '#0f6b2c', dark: '#053015', edge: '#021408', keel: '#d0f8bc' }
+  insularis: { light: '#4ecdf0', mid: '#0c88b6', mid2: '#0a6a92', dark: '#053a54', edge: '#021a2a', keel: '#c8f5ff' },
+  boa:       { light: '#343e4a', mid: '#12161d', mid2: '#0b0e13', dark: '#020304', edge: '#000000', keel: '#5c6d82' },
+  gtp:       { light: '#46c962', mid: '#178539', mid2: '#0e682a', dark: '#053015', edge: '#021408', keel: '#c6f5b0' }
 };
 function makeScaleSet(key) {
   const S = 512, cols = 6, rows = 8, w = S / cols, h = S / rows;
@@ -413,19 +413,19 @@ function makeScaleSet(key) {
       // ---- albedo ----
       tracePath(cx, x0, y0);
       const cg = cx.createRadialGradient(x0, y0 - h * 0.10, 1, x0, y0 + h * 0.06, h * 0.88);
-      cg.addColorStop(0.0, pal.light); cg.addColorStop(0.40, pal.mid); cg.addColorStop(0.84, pal.mid2); cg.addColorStop(1.0, pal.dark);
+      cg.addColorStop(0.0, pal.light); cg.addColorStop(0.34, pal.mid); cg.addColorStop(0.82, pal.mid2); cg.addColorStop(1.0, pal.dark);
       cx.fillStyle = cg; cx.fill();
       if (jit > 0) { cx.fillStyle = 'rgba(255,255,255,' + (jit * 0.50).toFixed(3) + ')'; cx.fill(); }
       else { cx.fillStyle = 'rgba(0,0,0,' + (-jit * 0.50).toFixed(3) + ')'; cx.fill(); }
-      cx.lineWidth = 2.6; cx.strokeStyle = pal.edge; cx.stroke();
+      cx.lineWidth = 2.0; cx.strokeStyle = pal.edge; cx.stroke();
       cx.beginPath(); cx.moveTo(x0, y0 - h * 0.58); cx.lineTo(x0, y0 + h * 0.42);
-      cx.lineWidth = 2.2; cx.lineCap = 'round'; cx.strokeStyle = pal.keel; cx.globalAlpha = 0.55; cx.stroke(); cx.globalAlpha = 1;
+      cx.lineWidth = 1.8; cx.lineCap = 'round'; cx.strokeStyle = pal.keel; cx.globalAlpha = 0.34; cx.stroke(); cx.globalAlpha = 1;
     }
   }
   const hd = hx.getImageData(0, 0, S, S).data;
   const hf = new Float32Array(S * S);
   for (let i = 0; i < S * S; i++) hf[i] = hd[i * 4] / 255;
-  const normalCanvas = heightToNormalCanvas(hf, S, S, 4.2, true, true);
+  const normalCanvas = heightToNormalCanvas(hf, S, S, 3.6, true, true);
   const roughCanvas = grayCanvasToRoughCanvas(hf, S, S, 0.94, 0.68);
   return {
     map: toTexture(cc, true, true),
@@ -447,7 +447,7 @@ function makeCorkSet() {
       const warp = fbm2(u * 4.5 + 2.1, v * 2.2 + 5.3, 3);
       const plate = fbm2(u * 10.0 + warp * 2.4, v * 3.4 + warp * 0.8, 3);
       const ridge = 1.0 - Math.abs(plate * 2.0 - 1.0);
-      const fissure = smooth(0.80, 0.985, ridge);
+      const fissure = smooth(0.74, 0.97, ridge);
       const crack = 1.0 - fissure;
       const fine = fbm2(u * 46.0, v * 46.0, 2);
       const pore = vnoise(u * 190.0, v * 190.0);
@@ -462,7 +462,7 @@ function makeCorkSet() {
       let g = lerp(16, 92, hh) * shade + 8 * fine * crack;
       let b = lerp(10, 60, hh) * shade;
       const mossN = fbm2(u * 5.2 + 11.7, v * 3.8 + 2.9, 3);
-      const moss = smooth(0.56, 0.70, mossN * (0.78 + 0.30 * fine)) * (0.72 + 0.28 * (1 - smooth(0.0, 0.25, v)));
+      const moss = smooth(0.63, 0.77, mossN * (0.78 + 0.30 * fine)) * (0.55 + 0.45 * (1 - smooth(0.0, 0.25, v))) * 0.85;
       r = lerp(r, lerp(34, 108, fine), moss);
       g = lerp(g, lerp(58, 134, fine), moss);
       b = lerp(b, lerp(20, 44, fine), moss);
@@ -545,10 +545,10 @@ function makeSoilSet() {
       let h = clamp(0.55 * base + 0.22 * fine + 0.30 * wisp - 0.25 * chip, 0, 1);
       hf[y * S + x] = h;
       const tone = 0.20 + 0.80 * h;
-      let r = lerp(17, 74, tone) + 16 * wisp;
-      let g = lerp(11, 50, tone) + 11 * wisp;
-      let b = lerp(8, 33, tone) + 6 * wisp;
-      r = lerp(r, 126, chip * 0.7); g = lerp(g, 96, chip * 0.7); b = lerp(b, 64, chip * 0.7);
+      let r = lerp(10, 54, tone) + 14 * wisp;
+      let g = lerp(7, 36, tone) + 9 * wisp;
+      let b = lerp(5, 24, tone) + 5 * wisp;
+      r = lerp(r, 98, chip * 0.6); g = lerp(g, 74, chip * 0.6); b = lerp(b, 48, chip * 0.6);
       const o = (y * S + x) * 4;
       dA[o] = clamp(r, 0, 255); dA[o + 1] = clamp(g, 0, 255); dA[o + 2] = clamp(b, 0, 255); dA[o + 3] = 255;
     }
@@ -579,7 +579,7 @@ function makeWalnutSet() {
       const h = clamp(0.50 * rings + 0.34 * grain + 0.16 * pfbm(u, v, 8, 8, 2), 0, 1);
       hf[y * S + x] = h;
       const tone = 0.18 + 0.82 * h;
-      const r = lerp(16, 74, tone), g = lerp(11, 52, tone), b = lerp(8, 34, tone);
+      const r = lerp(10, 56, tone), g = lerp(7, 39, tone), b = lerp(5, 25, tone);
       const o = (y * S + x) * 4;
       dA[o] = r; dA[o + 1] = g; dA[o + 2] = b; dA[o + 3] = 255;
     }
@@ -647,14 +647,14 @@ function makeBromeliadSet() {
       hf[y * S + x] = h;
       // colour stops along v: green base -> crimson -> magenta -> pink tip
       let r, g, b;
-      if (v < 0.34) { const k = v / 0.34; r = lerp(50, 128, k); g = lerp(86, 40, k); b = lerp(34, 46, k); }
-      else if (v < 0.72) { const k = (v - 0.34) / 0.38; r = lerp(128, 206, k); g = lerp(40, 36, k); b = lerp(46, 86, k); }
-      else { const k = (v - 0.72) / 0.28; r = lerp(206, 248, k); g = lerp(36, 112, k); b = lerp(86, 150, k); }
+      if (v < 0.34) { const k = v / 0.34; r = lerp(42, 104, k); g = lerp(74, 34, k); b = lerp(28, 40, k); }
+      else if (v < 0.72) { const k = (v - 0.34) / 0.38; r = lerp(104, 168, k); g = lerp(34, 30, k); b = lerp(40, 74, k); }
+      else { const k = (v - 0.72) / 0.28; r = lerp(168, 214, k); g = lerp(30, 92, k); b = lerp(74, 124, k); }
       const band = 0.88 + 0.12 * stripes;
       r *= band; g *= band; b *= band;
-      r = lerp(r, 236, midH * 0.55); g = lerp(g, 214, midH * 0.55); b = lerp(b, 90, midH * 0.55);
+      r = lerp(r, 214, midH * 0.45); g = lerp(g, 196, midH * 0.45); b = lerp(b, 84, midH * 0.45);
       const edge = smooth(0.82, 1.0, uc);
-      r = lerp(r, 255, edge * 0.5); g = lerp(g, 214, edge * 0.5); b = lerp(b, 232, edge * 0.5);
+      r = lerp(r, 236, edge * 0.35); g = lerp(g, 198, edge * 0.35); b = lerp(b, 212, edge * 0.35);
       const o = (y * S + x) * 4;
       dA[o] = clamp(r, 0, 255); dA[o + 1] = clamp(g, 0, 255); dA[o + 2] = clamp(b, 0, 255); dA[o + 3] = 255;
     }
@@ -680,8 +680,8 @@ function makeStoneSet() {
       const h = clamp(0.55 * base + 0.25 * strata + 0.20 * speck, 0, 1);
       hf[y * S + x] = h;
       const tone = 0.42 + 0.58 * h;
-      let r = lerp(42, 104, tone), g = lerp(44, 106, tone), b = lerp(46, 110, tone);
-      if (speck > 0.84) { r += 26; g += 26; b += 28; }
+      let r = lerp(24, 68, tone), g = lerp(26, 70, tone), b = lerp(28, 74, tone);
+      if (speck > 0.84) { r += 18; g += 18; b += 20; }
       const o = (y * S + x) * 4;
       dA[o] = clamp(r, 0, 255); dA[o + 1] = clamp(g, 0, 255); dA[o + 2] = clamp(b, 0, 255); dA[o + 3] = 255;
     }
@@ -989,7 +989,7 @@ scene.fog = new THREE.Fog(0x070b0e, 12, 30);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 90);
 const CAM_TARGET = new THREE.Vector3(0, 0.42, 0);
-const CAM_BASE_OFFSET = new THREE.Vector3(2.35, 0.98, 6.95);
+const CAM_BASE_OFFSET = new THREE.Vector3(2.15, 0.95, 6.45);
 camera.position.copy(CAM_TARGET).add(CAM_BASE_OFFSET);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1052,6 +1052,7 @@ scene.add(fillLight);
 // SECTION 5 — TEXTURE SETS (generated in main boot sequence)
 // =====================================================================
 const TEX = {};
+const C = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 
 // =====================================================================
 // SECTION 6 — SCENE BUILDERS (called after TEX is populated)
@@ -1167,10 +1168,14 @@ function buildScene() {
     map: TEX.bark.map, normalMap: TEX.bark.normalMap, roughnessMap: TEX.bark.roughnessMap,
     roughness: 1.0, metalness: 0.0, normalScale: new THREE.Vector2(1.6, 1.6), envMapIntensity: 0.45
   });
-  const soilMat = new THREE.MeshStandardMaterial({
-    map: TEX.soil.map, normalMap: TEX.soil.normalMap, roughnessMap: TEX.soil.roughnessMap,
-    roughness: 1.0, metalness: 0.0, normalScale: new THREE.Vector2(1.3, 1.3), envMapIntensity: 0.25
-  });
+  const soilClone = (rx, ry) => {
+    const a = TEX.soil.map.clone(); a.needsUpdate = true; a.repeat.set(rx, ry);
+    const b = TEX.soil.normalMap.clone(); b.needsUpdate = true; b.repeat.set(rx, ry);
+    const c = TEX.soil.roughnessMap.clone(); c.needsUpdate = true; c.repeat.set(rx, ry);
+    return new THREE.MeshStandardMaterial({ map: a, normalMap: b, roughnessMap: c, roughness: 1.0, metalness: 0.0, normalScale: new THREE.Vector2(1.3, 1.3), envMapIntensity: 0.22 });
+  };
+  const soilMat = soilClone(3.0, 1.5);
+  const soilMatFront = soilClone(5.0, 0.35);
   const walnutMat = new THREE.MeshStandardMaterial({
     map: TEX.walnut.map, normalMap: TEX.walnut.normalMap, roughness: 0.62, metalness: 0.12, envMapIntensity: 0.7
   });
@@ -1184,12 +1189,12 @@ function buildScene() {
   const hydroMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.04, envMapIntensity: 0.9 });
   const meshMat = new THREE.MeshStandardMaterial({ map: TEX.mesh.map, roughness: 0.85, metalness: 0.1 });
   const dryLeafMat = new THREE.MeshStandardMaterial({ map: TEX.dryLeaf.map, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide, envMapIntensity: 0.2 });
-  const stemMat = new THREE.MeshStandardMaterial({ color: 0x2c4c1f, roughness: 0.62, metalness: 0.0 });
+  const stemMat = new THREE.MeshStandardMaterial({ color: C(0x2c4c1f), roughness: 0.62, metalness: 0.0 });
 
   const leafMat = new THREE.MeshPhysicalMaterial({
     map: TEX.leaf.map, normalMap: TEX.leaf.normalMap, roughness: 0.42, metalness: 0.0,
     clearcoat: 0.55, clearcoatRoughness: 0.25, side: THREE.DoubleSide, envMapIntensity: 0.85,
-    normalScale: new THREE.Vector2(1.2, 1.2), sheen: new THREE.Color(0x1c5a2c)
+    normalScale: new THREE.Vector2(1.2, 1.2), sheen: C(0x1c5a2c)
   });
   leafMat.defines = { USE_SSS: 1 };
   patchMaterial(leafMat, { key: 'leaf', uniforms: LEAF_U });
@@ -1203,27 +1208,27 @@ function buildScene() {
   patchMaterial(bromMat, { key: 'brom', uniforms: LEAF_U });
 
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbfe4ef, metalness: 0.0, roughness: 0.03, transparent: true, opacity: 0.085,
+    color: C(0xbfe4ef), metalness: 0.0, roughness: 0.03, transparent: true, opacity: 0.085,
     clearcoat: 1.0, clearcoatRoughness: 0.02, reflectivity: 0.55, envMapIntensity: 1.8,
     side: THREE.DoubleSide, depthWrite: false
   });
 
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0b242c, metalness: 0.0, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.02,
-    transparent: true, opacity: 0.86, envMapIntensity: 2.4, side: THREE.DoubleSide
+    color: C(0x05161c), metalness: 0.0, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.02,
+    transparent: true, opacity: 0.90, envMapIntensity: 2.4, side: THREE.DoubleSide
   });
   waterMat.defines = { USE_WATER: 1 };
   patchMaterial(waterMat, { key: 'water', uniforms: WATER_U });
 
-  const aluMat = new THREE.MeshStandardMaterial({ color: 0x20262b, metalness: 0.9, roughness: 0.34, envMapIntensity: 1.2 });
-  const blackMat = new THREE.MeshStandardMaterial({ color: 0x0d1013, roughness: 0.55, metalness: 0.3, envMapIntensity: 0.8 });
-  const siliconeMat = new THREE.MeshStandardMaterial({ color: 0x0a0d0e, roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.85 });
+  const aluMat = new THREE.MeshStandardMaterial({ color: C(0x20262b), metalness: 0.9, roughness: 0.34, envMapIntensity: 1.2 });
+  const blackMat = new THREE.MeshStandardMaterial({ color: C(0x0d1013), roughness: 0.55, metalness: 0.3, envMapIntensity: 0.8 });
+  const siliconeMat = new THREE.MeshStandardMaterial({ color: C(0x0a0d0e), roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.85 });
 
   // ---------- room ----------
   const floorTex = TEX.walnut.map.clone(); floorTex.needsUpdate = true; floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(7, 7);
-  const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshStandardMaterial({ map: floorTex, color: 0x7a6a5c, roughness: 0.58, metalness: 0.08, envMapIntensity: 0.5 }));
+  const roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(42, 42), new THREE.MeshStandardMaterial({ map: floorTex, color: C(0x97857a), roughness: 0.60, metalness: 0.06, envMapIntensity: 0.30 }));
   roomFloor.rotation.x = -Math.PI / 2; roomFloor.position.y = -2.02; roomFloor.receiveShadow = true; scene.add(roomFloor);
-  const roomWall = new THREE.Mesh(new THREE.PlaneGeometry(42, 18), new THREE.MeshStandardMaterial({ color: 0x0d1418, roughness: 0.95 }));
+  const roomWall = new THREE.Mesh(new THREE.PlaneGeometry(42, 18), new THREE.MeshBasicMaterial({ color: C(0x0c1317) }));
   roomWall.position.set(0, 5.2, -6.8); scene.add(roomWall);
 
   // ---------- cabinet stand ----------
@@ -1280,7 +1285,7 @@ function buildScene() {
 
   // ---------- bioactive substrate cross-section ----------
   const soilMain = addBox(scene, soilMat, BW - 0.08, 0.136, 2.30, 0, SOIL_Y - 0.068, -0.03, { recv: true });
-  const soilFront = addBox(scene, soilMat, BW - 0.08, 0.136, 0.12, 0, SOIL_Y - 0.068, 1.18, { recv: true });
+  const soilFront = addBox(scene, soilMatFront, BW - 0.08, 0.136, 0.12, 0, SOIL_Y - 0.068, 1.18, { recv: true });
   const divider = addBox(scene, meshMat, BW - 0.08, 0.012, 2.42, 0, -0.462, 0.03, {});
   // hydroball drainage layer (InstancedMesh)
   const NB = 94;
@@ -1298,7 +1303,7 @@ function buildScene() {
       dummy.scale.set(1, 0.92, 1);
       dummy.updateMatrix();
       hydro.setMatrixAt(bi, dummy.matrix);
-      tmpC.setHSL(0.065 + hash2(c, 5 + row) * 0.025, 0.30 + hash2(c, 9) * 0.12, 0.13 + hash2(c, 3 + row * 3) * 0.15);
+      tmpC.setHSL(0.060 + hash2(c, 5 + row) * 0.022, 0.36 + hash2(c, 9) * 0.12, 0.065 + hash2(c, 3 + row * 3) * 0.075).convertSRGBToLinear();
       hydro.setColorAt(bi, tmpC);
       bi++;
     }
@@ -1325,7 +1330,7 @@ function buildScene() {
     dummy.scale.set(sc, sc, sc);
     dummy.updateMatrix();
     deadLeaves.setMatrixAt(di, dummy.matrix);
-    tmpC.setHSL(0.075 + hash2(tries, 8) * 0.03, 0.42, 0.30 + hash2(tries, 9) * 0.22);
+    tmpC.setHSL(0.075 + hash2(tries, 8) * 0.03, 0.40, 0.20 + hash2(tries, 9) * 0.14).convertSRGBToLinear();
     deadLeaves.setColorAt(di, tmpC);
     di++;
   }
@@ -1401,12 +1406,12 @@ function buildScene() {
     const tg = mainBranch.curve.getTangentAt(t, _tt);
     _tu.copy(UP).addScaledVector(tg, -UP.dot(tg)).normalize();
     const r = mainBranch.rAt(t);
-    dummy.position.set(p.x + _tu.x * r * 0.86, p.y + _tu.y * r * 0.86, p.z + _tu.z * r * 0.86);
-    const sw = 0.11 + hash2(k, 31) * 0.10;
-    dummy.scale.set(sw * 1.5, 0.045 + hash2(k, 33) * 0.02, sw);
+    dummy.position.set(p.x + _tu.x * r * 0.82, p.y + _tu.y * r * 0.82, p.z + _tu.z * r * 0.82);
+    const sw = 0.075 + hash2(k, 31) * 0.075;
+    dummy.scale.set(sw * 1.9, 0.030 + hash2(k, 33) * 0.018, sw * 0.85);
     dummy.rotation.set(0, Math.atan2(tg.x, tg.z), 0);
     dummy.updateMatrix(); moss.setMatrixAt(mi, dummy.matrix);
-    tmpC.setHSL(0.24 + hash2(k, 35) * 0.03, 0.42, 0.5 + hash2(k, 37) * 0.22); moss.setColorAt(mi, tmpC); mi++;
+    tmpC.setHSL(0.235 + hash2(k, 35) * 0.03, 0.40, 0.19 + hash2(k, 37) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
   });
   // on soil
   for (let k = 0; k < 16 && mi < NMOSS; k++) {
@@ -1417,7 +1422,7 @@ function buildScene() {
     dummy.position.set(x, SOIL_Y + sy * 0.40, z);
     dummy.scale.set(sx, sy, sz); dummy.rotation.set(0, hash2(k, 51) * 3, 0);
     dummy.updateMatrix(); moss.setMatrixAt(mi, dummy.matrix);
-    tmpC.setHSL(0.23 + hash2(k, 53) * 0.04, 0.45, 0.45 + hash2(k, 55) * 0.22); moss.setColorAt(mi, tmpC); mi++;
+    tmpC.setHSL(0.23 + hash2(k, 53) * 0.04, 0.42, 0.16 + hash2(k, 55) * 0.12).convertSRGBToLinear(); moss.setColorAt(mi, tmpC); mi++;
   }
   moss.count = mi;
   moss.instanceMatrix.needsUpdate = true; if (moss.instanceColor) moss.instanceColor.needsUpdate = true;
@@ -1481,9 +1486,9 @@ function buildScene() {
   addBromRing(8, 0.55, 0.090, 0.66, 0.40, 0.55, 0.04, 7);
   addBromRing(7, 0.44, 0.080, 1.00, 0.22, 0.15, 0.06, 13);
   addBromRing(6, 0.32, 0.065, 1.30, 0.10, 0.40, 0.08, 19);
-  const cupWall = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.10, 0.12, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x6a1626, roughness: 0.5, side: THREE.DoubleSide }));
+  const cupWall = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.10, 0.12, 16, 1, true), new THREE.MeshStandardMaterial({ color: C(0x6a1626), roughness: 0.5, side: THREE.DoubleSide }));
   cupWall.position.y = 0.26; bromGroup.add(cupWall);
-  const cupWater = new THREE.Mesh(new THREE.CircleGeometry(0.082, 20), new THREE.MeshPhysicalMaterial({ color: 0x12262a, roughness: 0.04, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.0 }));
+  const cupWater = new THREE.Mesh(new THREE.CircleGeometry(0.082, 20), new THREE.MeshPhysicalMaterial({ color: C(0x0a1c20), roughness: 0.04, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.0 }));
   cupWater.rotation.x = -Math.PI / 2; cupWater.position.y = 0.275; bromGroup.add(cupWater);
 
   // ---------- slate water dish + ripple water ----------
@@ -1522,7 +1527,7 @@ void main(){
     const h = from.distanceTo(to);
     const geo = new THREE.CylinderGeometry(rTop, rBot, h, 22, 4, true);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: opacity }, uTime: TIME_U, uYTop: { value: from.y }, uYBot: { value: -0.32 } },
+      uniforms: { uColor: { value: C(colorHex) }, uOpacity: { value: opacity }, uTime: TIME_U, uYTop: { value: from.y }, uYBot: { value: -0.32 } },
       vertexShader: RAY_VS, fragmentShader: RAY_FS,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
     });
@@ -1532,14 +1537,14 @@ void main(){
     m.position.copy(from).addScaledVector(dir, h / 2);
     m.renderOrder = 8;
     scene.add(m);
-    RAY_OBJS.push({ mat: mat, baseOpacity: opacity, baseColor: new THREE.Color(colorHex) });
+    RAY_OBJS.push({ mat: mat, baseOpacity: opacity, baseColor: C(colorHex) });
     return m;
   };
-  makeRay(new THREE.Vector3(-1.55, 2.0, 0.10), new THREE.Vector3(-1.40, -0.30, 0.14), 0.13, 0.78, 0xffc890, 0.080);
-  makeRay(new THREE.Vector3(-1.55, 2.0, 0.10), new THREE.Vector3(-1.46, -0.30, 0.12), 0.07, 0.42, 0xffd9ae, 0.055);
-  makeRay(new THREE.Vector3(-0.80, 2.09, 0.10), new THREE.Vector3(-0.95, -0.25, 0.16), 0.10, 0.80, 0xcfe6ff, 0.050);
-  makeRay(new THREE.Vector3(0.05, 2.09, 0.10), new THREE.Vector3(0.05, -0.25, 0.18), 0.10, 0.84, 0xcfe6ff, 0.055);
-  makeRay(new THREE.Vector3(0.90, 2.09, 0.10), new THREE.Vector3(1.08, -0.25, 0.16), 0.10, 0.78, 0xcfe6ff, 0.048);
+  makeRay(new THREE.Vector3(-1.55, 2.0, 0.10), new THREE.Vector3(-1.40, -0.30, 0.14), 0.13, 0.78, 0xffc890, 0.105);
+  makeRay(new THREE.Vector3(-1.55, 2.0, 0.10), new THREE.Vector3(-1.46, -0.30, 0.12), 0.07, 0.42, 0xffd9ae, 0.075);
+  makeRay(new THREE.Vector3(-0.80, 2.09, 0.10), new THREE.Vector3(-0.95, -0.25, 0.16), 0.10, 0.80, 0xcfe6ff, 0.062);
+  makeRay(new THREE.Vector3(0.05, 2.09, 0.10), new THREE.Vector3(0.05, -0.25, 0.18), 0.10, 0.84, 0xcfe6ff, 0.070);
+  makeRay(new THREE.Vector3(0.90, 2.09, 0.10), new THREE.Vector3(1.08, -0.25, 0.16), 0.10, 0.78, 0xcfe6ff, 0.060);
 
   // glow sprites
   const glowCanvas = newCanvas(128, 128), gx = glowCanvas.getContext('2d');
@@ -1548,7 +1553,7 @@ void main(){
   gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
   const glowTex = new THREE.CanvasTexture(glowCanvas);
   const addGlow = (x, y, z, sx, sy, color, opacity) => {
-    const sm = new THREE.SpriteMaterial({ map: glowTex, color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+    const sm = new THREE.SpriteMaterial({ map: glowTex, color: C(color), transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false });
     const sp = new THREE.Sprite(sm); sp.position.set(x, y, z); sp.scale.set(sx, sy, 1); scene.add(sp);
     GLOW_OBJS.push({ mat: sm, baseOpacity: opacity });
     return sp;
@@ -1596,7 +1601,7 @@ void main(){
     g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
     g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
     const m = new THREE.ShaderMaterial({
-      uniforms: { uTime: TIME_U, uPixelRatio: { value: renderer.getPixelRatio() }, uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: opacity } },
+      uniforms: { uTime: TIME_U, uPixelRatio: { value: renderer.getPixelRatio() }, uColor: { value: C(colorHex) }, uOpacity: { value: opacity } },
       vertexShader: DUST_VS, fragmentShader: DUST_FS,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
     });
@@ -1706,7 +1711,7 @@ const SPECIES = {
 let curKey = 'insularis';
 let bodyMat = null, headMat = null, snakeMesh = null;
 let NP = 76, NR = 18, VPR = 19;
-const AROUND_REP = 2.0, ALONG_REP = 17.0;
+const AROUND_REP = 3.0, ALONG_REP = 24.0;
 let bodyGeo = null, posArr = null, norArr = null, tanArr = null, uvArr = null, idxArr = null;
 const spine = [], tan = [], frameN = [], frameB = [], radNow = new Float32Array(NP);
 for (let i = 0; i < NP; i++) {
@@ -1731,7 +1736,14 @@ function buildSnakeAndHeads() {
   bodyMat.defines = { USE_SNAKE: 1, USE_IRID: 1, USE_SSS: 1, USE_ANISO: 1 };
   patchMaterial(bodyMat, { key: 'snakeBody', uniforms: SNAKE_U, snake: true, tangent: true });
 
-  headMat = new THREE.MeshPhysicalMaterial(Object.assign({}, baseMatOpts, { normalScale: new THREE.Vector2(1.12, 1.12) }));
+  // head uses cloned textures with a different repeat (its sphere UVs span 0..1)
+  TEX.scalesHead = {};
+  ['insularis', 'boa', 'gtp'].forEach((k) => {
+    const s0 = TEX.scales[k], cl = (t) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(2.6, 1.7); return c; };
+    TEX.scalesHead[k] = { map: cl(s0.map), normalMap: cl(s0.normalMap), roughnessMap: cl(s0.roughnessMap) };
+  });
+  const sh0 = TEX.scalesHead.insularis;
+  headMat = new THREE.MeshPhysicalMaterial(Object.assign({}, baseMatOpts, { map: sh0.map, normalMap: sh0.normalMap, roughnessMap: sh0.roughnessMap, normalScale: new THREE.Vector2(1.15, 1.15) }));
   headMat.defines = { USE_SNAKE: 1, USE_IRID: 1, USE_SSS: 1 };
   patchMaterial(headMat, { key: 'snakeHead', uniforms: HEAD_U, snake: true });
 
@@ -1767,8 +1779,8 @@ function buildSnakeAndHeads() {
   scene.add(snakeMesh);
 
   // ---- heads ----
-  tongueMat = new THREE.MeshStandardMaterial({ color: 0xc63c5c, roughness: 0.35, metalness: 0.0, emissive: 0x2a0710 });
-  pitMat = new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.5, metalness: 0.1 });
+  tongueMat = new THREE.MeshStandardMaterial({ color: C(0xc63c5c), roughness: 0.35, metalness: 0.0, emissive: new THREE.Color(0x2a0710) });
+  pitMat = new THREE.MeshStandardMaterial({ color: C(0x05070a), roughness: 0.5, metalness: 0.1 });
   ['insularis', 'boa', 'gtp'].forEach((k) => {
     const h = buildHead(k);
     HEADS[k] = h;
@@ -1791,7 +1803,7 @@ function buildHead(kind) {
   const eyeCols = { insularis: '#e8a52a', boa: '#94a3b8', gtp: '#d98a14' };
   const eyeMat = new THREE.MeshPhysicalMaterial({
     map: eyeTex, roughness: 0.05, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.02,
-    envMapIntensity: 2.6, emissive: new THREE.Color(eyeCols[kind]), emissiveIntensity: 0.10
+    envMapIntensity: 2.6, emissive: new THREE.Color(eyeCols[kind]).convertSRGBToLinear(), emissiveIntensity: 0.18
   });
   const part = (geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) => {
     const m = new THREE.Mesh(geo, mat);
@@ -1868,9 +1880,10 @@ function buildHead(kind) {
 function applySpecies(key) {
   if (!SPECIES[key] || !bodyMat) { curKey = key; return; }
   curKey = key;
-  const sp = SPECIES[key], st = TEX.scales[key];
+  const sp = SPECIES[key], st = TEX.scales[key], sh = TEX.scalesHead[key];
+  bodyMat.map = st.map; bodyMat.normalMap = st.normalMap; bodyMat.roughnessMap = st.roughnessMap;
+  headMat.map = sh.map; headMat.normalMap = sh.normalMap; headMat.roughnessMap = sh.roughnessMap;
   [bodyMat, headMat].forEach((m) => {
-    m.map = st.map; m.normalMap = st.normalMap; m.roughnessMap = st.roughnessMap;
     m.roughness = 1.0; m.metalness = sp.metalness; m.clearcoat = sp.clearcoat; m.clearcoatRoughness = sp.clearcoatRoughness;
     m.envMapIntensity = sp.envInt;
     m.needsUpdate = true;
@@ -1887,8 +1900,8 @@ function applySpecies(key) {
 
 function buildMouse() {
   const g = new THREE.Group();
-  const furMat = new THREE.MeshStandardMaterial({ color: 0xe6e1d8, roughness: 0.92, metalness: 0.0 });
-  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xe89ca6, roughness: 0.72 });
+  const furMat = new THREE.MeshStandardMaterial({ color: C(0xe6e1d8), roughness: 0.92, metalness: 0.0 });
+  const pinkMat = new THREE.MeshStandardMaterial({ color: C(0xe89ca6), roughness: 0.72 });
   const eyeM = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.1, metalness: 0.2 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), furMat); body.scale.set(0.115, 0.075, 0.082); body.position.set(0, 0.02, 0); body.castShadow = true; g.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), furMat); head.scale.set(0.06, 0.052, 0.052); head.position.set(0.125, 0.028, 0); head.castShadow = true; g.add(head);
@@ -2003,17 +2016,17 @@ const LIGHT_PHASES = [
 const _cTmp = new THREE.Color();
 function applyLightPhase(idx) {
   S.lightIdx = idx; const p = LIGHT_PHASES[idx];
-  keyLight.color.set(p.keyCol); keyLight.intensity = p.keyInt;
-  baskLight.color.set(p.baskCol); baskLight.intensity = p.baskInt;
-  fillLight.color.set(p.fillCol); fillLight.intensity = p.fillInt;
-  hemi.color.set(p.hemiSky); hemi.groundColor.set(p.hemiGnd); hemi.intensity = p.hemiInt;
-  REFS.lamps.ledMat.color.set(p.led); REFS.lamps.bulbMat.color.set(p.bulb);
+  keyLight.color.copy(C(p.keyCol)); keyLight.intensity = p.keyInt;
+  baskLight.color.copy(C(p.baskCol)); baskLight.intensity = p.baskInt;
+  fillLight.color.copy(C(p.fillCol)); fillLight.intensity = p.fillInt;
+  hemi.color.copy(C(p.hemiSky)); hemi.groundColor.copy(C(p.hemiGnd)); hemi.intensity = p.hemiInt;
+  REFS.lamps.ledMat.color.copy(C(p.led)); REFS.lamps.bulbMat.color.copy(C(p.bulb));
   scene.background.set(p.bg); scene.fog.color.set(p.fog);
   renderer.toneMappingExposure = p.exp;
   KEYDIR_U.value.copy(keyLight.position).sub(keyLight.target.position).normalize();
-  KEYCOL_U.value.set(p.keyColU);
+  KEYCOL_U.value.copy(C(p.keyColU));
   for (const r of RAY_OBJS) {
-    r.mat.uniforms.uColor.value.copy(r.baseColor).lerp(_cTmp.set(p.keyCol), 0.35);
+    r.mat.uniforms.uColor.value.copy(r.baseColor).lerp(_cTmp.copy(C(p.keyCol)), 0.35);
     r.mat.uniforms.uOpacity.value = r.baseOpacity * p.rayK;
   }
   for (const g of GLOW_OBJS) g.mat.opacity = g.baseOpacity * p.glowK;
@@ -2497,7 +2510,7 @@ function wireUI() {
       MOUSE.baseScale = S.preyType === 'pinky' ? 0.84 : S.preyType === 'fuzzy' ? 1.0 : 1.22;
       MOUSE.scaleCur = MOUSE.baseScale;
       MOUSE.speed = S.preyType === 'pinky' ? 0.62 : S.preyType === 'fuzzy' ? 0.86 : 1.10;
-      MOUSE.furMat.color.set(S.preyType === 'pinky' ? 0xf3b6bd : S.preyType === 'fuzzy' ? 0xe8e3da : 0xb9b3aa);
+      MOUSE.furMat.color.copy(C(S.preyType === 'pinky' ? 0xf3b6bd : S.preyType === 'fuzzy' ? 0xe8e3da : 0xb9b3aa));
       MOUSE.group.scale.setScalar(MOUSE.scaleCur);
       MOUSE.group.position.set((Math.random() - 0.5) * 2.2, SOIL_Y + 0.055 * MOUSE.scaleCur, 0.45);
       MOUSE.tx = MOUSE.group.position.x; MOUSE.tz = MOUSE.group.position.z; MOUSE.retargetT = 0.2;
