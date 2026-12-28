@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>블루 인술라리스 3D 사육장 (Three.js)</title>
+<style>
+  :root {
+    --panel: rgba(8, 14, 16, 0.72);
+    --panel-strong: rgba(8, 14, 16, 0.92);
+    --text: #eef8fc;
+    --muted: rgba(200, 224, 236, 0.7);
+    --accent: #38bdf8;
+    --border: rgba(186, 230, 253, 0.2);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #0b0e11; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .hud-top {
+    position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    pointer-events: none; z-index: 20;
+  }
+  .plaque {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 9px 13px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  .plaque-name { font-size: 15px; font-weight: 700; color: #f0f9ff; }
+  .plaque-sub { font-size: 11px; color: #bfe8f7; display: flex; align-items: center; gap: 6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  .meter {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 7px 11px;
+    font-size: 11.5px; font-weight: 600; display: flex; gap: 8px; font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    position: fixed; top: calc(74px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: rgba(215, 236, 246, 0.78);
+    background: rgba(8, 14, 16, 0.55); border: 1px solid rgba(186,230,253,0.16);
+    padding: 5px 12px; border-radius: 999px; pointer-events: none; z-index: 15; white-space: nowrap;
+  }
+
+  .toast {
+    position: fixed; top: calc(108px + env(safe-area-inset-top, 0px)); left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    background: rgba(6, 16, 20, 0.94); border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e6f9ff; font-size: 12.5px; font-weight: 600; padding: 8px 15px; border-radius: 999px;
+    opacity: 0; pointer-events: none; z-index: 35; transition: opacity .22s ease, transform .22s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .digest-bar-box {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: min(92vw, 420px);
+    background: var(--panel-strong); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 15px; padding: 10px 14px;
+    z-index: 25; display: none; flex-direction: column; gap: 6px;
+  }
+  .digest-bar-box.show { display: flex; }
+  .digest-top { display: flex; justify-content: space-between; font-size: 12px; }
+  .digest-title { color: #fde68a; font-weight: 700; }
+  .digest-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar-bg { width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
+  .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #38bdf8); transition: width 0.25s linear; }
+
+  .dock {
+    position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+    width: min(94vw, 440px);
+    background: var(--panel-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 20px; padding: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 25;
+  }
+  .dock-btn {
+    min-height: 54px; border-radius: 14px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 600;
+  }
+  .dock-btn:active { transform: scale(0.95); }
+  .dock-btn.active { background: rgba(56,189,248,0.24); border-color: rgba(56,189,248,0.7); }
+  .dock-btn .ico { font-size: 17px; line-height: 1; }
+
+  .sheet {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(16px);
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: min(94vw, 440px);
+    background: rgba(7, 13, 16, 0.95); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(186,230,253,0.3); border-radius: 18px; padding: 14px;
+    z-index: 29; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+  }
+  .sheet.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sheet-title { font-size: 14.5px; font-weight: 700; }
+  .sheet-close { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .card {
+    border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+    border-radius: 13px; padding: 12px 6px; color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  }
+  .card.on { border-color: #38bdf8; background: rgba(56,189,248,0.18); }
+  .card.disabled { opacity: 0.42; pointer-events: none; }
+  .card-title { font-size: 12.5px; font-weight: 700; }
+  .card-sub { font-size: 10px; color: var(--muted); }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud-top">
+  <div class="plaque">
+    <div class="plaque-name" id="spName">블루 인술라리스 3D</div>
+    <div class="plaque-sub">
+      <span class="dot" id="stateDot"></span>
+      <span id="stateLabel">유목 위 휴식</span>
+      <span>·</span>
+      <span id="fpsLabel">Three.js WebGL</span>
+    </div>
+  </div>
+  <div class="meter">
+    <span style="color:#fde68a" id="tempVal">27.2°C</span>
+    <span style="opacity:.25">|</span>
+    <span style="color:#7dd3fc" id="humVal">74%</span>
+  </div>
+</div>
+
+<div class="hint">한 손가락: 360° 회전 · 두 손가락: 줌 · 쥐 풀기로 실시간 3D 사냥!</div>
+<div class="toast" id="toast"></div>
+
+<div class="digest-bar-box" id="digestBox">
+  <div class="digest-top">
+    <div class="digest-title" id="digestStage">소화 진행 중</div>
+    <div class="digest-time" id="digestTime">00:00</div>
+  </div>
+  <div class="bar-bg"><div class="bar-fg" id="digestBar"></div></div>
+</div>
+
+<div class="sheet" id="feedSheet">
+  <div class="sheet-head"><div class="sheet-title">살아있는 쥐 투입 (3D 사냥)</div><button class="sheet-close" onclick="closeSheets()">✕</button></div>
+  <div class="grid3">
+    <button class="card" data-prey="pinky"><div style="font-size:26px">🐭</div><div class="card-title">핑키</div><div class="card-sub">느림 · 약 24초</div></button>
+    <button class="card" data-prey="fuzzy"><div style="font-size:26px">🐁</div><div class="card-title">퍼지</div><div class="card-sub">보통 · 약 40초</div></button>
+    <button class="card" data-prey="adult"><div style="font-size:26px">🐀</div><div class="card-title">어덜트 쥐</div><div class="card-sub">빠름 · 약 58초</div></button>
+  </div>
+</div>
+
+<div class="sheet" id="spSheet">
+  <div class="sheet-head"><div class="sheet-title">3D 개체 변경</div><button class="sheet-close" onclick="closeSheets()">✕</button></div>
+  <div class="grid3">
+    <button class="card on" data-species="insularis"><div class="swatch" style="background:radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7, #082f49)"></div><div class="card-title">블루 인술라리스</div><div class="card-sub">청록 키드 비늘</div></button>
+    <button class="card" data-species="boa"><div class="swatch" style="background:conic-gradient(#09090b, #0ea5e9, #10b981, #8b5cf6, #09090b)"></div><div class="card-title">IMG 보아</div><div class="card-sub">무지개 오일슬릭</div></button>
+    <button class="card" data-species="gtp"><div class="swatch" style="background:radial-gradient(circle at 30% 30%, #86efac, #16a34a, #052e16)"></div><div class="card-title">그린 트리 파이톤</div><div class="card-sub">에메랄드·블루</div></button>
+  </div>
+</div>
+
+<div class="dock">
+  <button class="dock-btn" id="btnFeed"><span class="ico">🐭</span><span>쥐 풀기</span></button>
+  <button class="dock-btn" id="btnMist"><span class="ico">💧</span><span>분무하기</span></button>
+  <button class="dock-btn" id="btnLight"><span class="ico">☀️</span><span id="lightLabel">주간등</span></button>
+  <button class="dock-btn" id="btnSpecies"><span class="ico">🐍</span><span>개체 변경</span></button>
+</div>
+
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+  if (typeof THREE === 'undefined') {
+    document.body.innerHTML = '<div style="padding:40px;color:#fff;font-size:15px">인터넷 연결 후 Safari에서 열어 주세요 (Three.js 3D 엔진 로딩 필요).</div>';
+    return;
+  }
+
+  // ===== Toast & UI helpers =====
+  let toastT = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  window.closeSheets = () => {
+    document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+    document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+  };
+  function toggleSheet(id, btnId) {
+    const el = document.getElementById(id), was = el.classList.contains('open');
+    closeSheets();
+    if (!was) { el.classList.add('open'); document.getElementById(btnId).classList.add('active'); }
+  }
+  document.getElementById('btnFeed').onclick = () => toggleSheet('feedSheet', 'btnFeed');
+  document.getElementById('btnSpecies').onclick = () => toggleSheet('spSheet', 'btnSpecies');
+
+  // ===== Procedural PBR Scale & Cork Bark Textures (Zero external images!) =====
+  function makeScaleTexture(mode) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = mode === 'boa' ? '#07090d' : mode === 'gtp' ? '#09381c' : '#023c5e';
+    ctx.fillRect(0, 0, 512, 512);
+    const cols = 14, rows = 18, w = 512 / cols, h = 512 / rows;
+    for (let r = -1; r <= rows; r++) {
+      for (let col = -1; col <= cols; col++) {
+        const cx = col * w + (r % 2 ? w / 2 : 0);
+        const cy = r * h;
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.moveTo(0, -h * 0.72); ctx.quadraticCurveTo(w * 0.62, 0, 0, h * 0.72);
+        ctx.quadraticCurveTo(-w * 0.62, 0, 0, -h * 0.72);
+        ctx.closePath();
+        const g = ctx.createRadialGradient(-w * 0.1, -h * 0.2, 2, 0, 0, h * 0.75);
+        if (mode === 'insularis') {
+          g.addColorStop(0, '#7ce8ff'); g.addColorStop(0.55, '#0ca5e0'); g.addColorStop(1, '#024d78');
+        } else if (mode === 'boa') {
+          const hue = ((r * 22 + col * 31) % 360);
+          g.addColorStop(0, `hsla(${hue}, 82%, 44%, 0.95)`); g.addColorStop(0.45, '#11161f'); g.addColorStop(1, '#05070a');
+        } else {
+          const spot = (r * 7 + col * 5) % 19 === 0;
+          if (spot) { g.addColorStop(0, '#bae6fd'); g.addColorStop(0.6, '#0ea5e9'); g.addColorStop(1, '#075985'); }
+          else { g.addColorStop(0, '#86efac'); g.addColorStop(0.55, '#16a34a'); g.addColorStop(1, '#0b3d1e'); }
+        }
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+        // Keeled dorsal ridge highlight
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(0, -h * 0.5); ctx.lineTo(0, h * 0.5); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.6, 8.5);
+    return tex;
+  }
+
+  function makeBarkTexture(baseHex, accentHex) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = Math.random() < 0.4 ? accentHex : 'rgba(0,0,0,0.28)';
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, 10 + Math.random() * 32, 3 + Math.random() * 14);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
+  const SKINS = {
+    insularis: makeScaleTexture('insularis'),
+    boa: makeScaleTexture('boa'),
+    gtp: makeScaleTexture('gtp')
+  };
+  const barkTex = makeBarkTexture('#2b2118', 'rgba(72,102,48,0.42)');
+  const corkTex = makeBarkTexture('#241a13', 'rgba(54,84,42,0.34)');
+  const soilTex = makeBarkTexture('#1b140d', 'rgba(48,38,24,0.4)');
+
+  // ===== Renderer, Scene & Camera =====
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#0c1013');
+  scene.fog = new THREE.Fog('#0c1013', 10, 26);
+
+  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 60);
+  camera.position.set(0.4, 1.35, 7.6);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.06;
+  controls.target.set(0, 0.35, 0);
+  controls.minDistance = 3.2; controls.maxDistance = 12.5;
+  controls.maxPolarAngle = Math.PI * 0.56;
+
+  // ===== Studio Room & Lighting =====
+  const ambLight = new THREE.AmbientLight(0xd8e8f0, 0.34); scene.add(ambLight);
+  const spot = new THREE.SpotLight(0xfff4dc, 2.35, 16, Math.PI * 0.36, 0.55, 1.2);
+  spot.position.set(0, 3.8, 1.2);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  scene.add(spot);
+
+  const fillLight = new THREE.DirectionalLight(0x7cc7ff, 0.55);
+  fillLight.position.set(-4, 2.5, 4); scene.add(fillLight);
+
+  // Room Floor
+  const roomFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 24),
+    new THREE.MeshStandardMaterial({ color: 0x16120f, roughness: 0.88 })
+  );
+  roomFloor.rotation.x = -Math.PI / 2; roomFloor.position.y = -2.1; roomFloor.receiveShadow = true;
+  scene.add(roomFloor);
+
+  // Room Back Wall
+  const roomWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 14),
+    new THREE.MeshStandardMaterial({ color: 0x13181c, roughness: 0.94 })
+  );
+  roomWall.position.set(0, 4.9, -4.6); scene.add(roomWall);
+
+  // ===== Luxury Home Reptile Cabinet Enclosure =====
+  const BW = 4.6, BH = 2.7, BD = 2.6;
+  const SOIL_Y = -0.32;
+
+  // Matte-black Walnut Cabinet Stand
+  const stand = new THREE.Mesh(
+    new THREE.BoxGeometry(BW + 0.16, 1.55, BD + 0.14),
+    new THREE.MeshStandardMaterial({ color: 0x181512, roughness: 0.62, metalness: 0.18 })
+  );
+  stand.position.y = -1.32; stand.castShadow = true; stand.receiveShadow = true;
+  scene.add(stand);
+
+  // Tank Soil Floor
+  const soil = new THREE.Mesh(
+    new THREE.BoxGeometry(BW - 0.08, 0.24, BD - 0.08),
+    new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.96 })
+  );
+  soil.position.y = SOIL_Y - 0.12; soil.receiveShadow = true;
+  scene.add(soil);
+
+  // Hydroball drainage pebbles peeking through front bottom glass
+  const pebbleGeo = new THREE.SphereGeometry(0.055, 8, 8);
+  const pebbleMat = new THREE.MeshStandardMaterial({ color: 0x4b382c, roughness: 0.9 });
+  for (let i = 0; i < 34; i++) {
+    const p = new THREE.Mesh(pebbleGeo, pebbleMat);
+    p.position.set(-BW/2 + 0.18 + (i/33)*(BW - 0.36), SOIL_Y - 0.21 + (i%2)*0.04, BD/2 - 0.08);
+    scene.add(p);
+  }
+
+  // Cork Bark Back Wall
+  const backWall = new THREE.Mesh(
+    new THREE.BoxGeometry(BW, BH, 0.14),
+    new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.95 })
+  );
+  backWall.position.set(0, BH/2 - 0.56, -BD/2 + 0.07); backWall.receiveShadow = true;
+  scene.add(backWall);
+
+  // Overhead Canopy & Glowing LED Rail
+  const canopy = new THREE.Mesh(
+    new THREE.BoxGeometry(BW + 0.14, 0.22, BD + 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x111518, roughness: 0.45, metalness: 0.5 })
+  );
+  canopy.position.y = BH - 0.46; scene.add(canopy);
+  const ledBarMat = new THREE.MeshBasicMaterial({ color: 0xfff5db });
+  const ledBar = new THREE.Mesh(new THREE.BoxGeometry(BW * 0.72, 0.05, 0.14), ledBarMat);
+  ledBar.position.set(0, BH - 0.58, 0.1); scene.add(ledBar);
+
+  // Translucent Glass Walls & Corner Aluminum Frame
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xcbeeff, transparent: true, opacity: 0.12, roughness: 0.08, metalness: 0.1, depthWrite: false
+  });
+  const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), glassMat);
+  frontGlass.position.set(0, BH/2 - 0.56, BD/2); scene.add(frontGlass);
+  const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(BD, BH), glassMat);
+  leftGlass.rotation.y = Math.PI/2; leftGlass.position.set(-BW/2, BH/2 - 0.56, 0); scene.add(leftGlass);
+  const rightGlass = new THREE.Mesh(new THREE.PlaneGeometry(BD, BH), glassMat);
+  rightGlass.rotation.y = -Math.PI/2; rightGlass.position.set(BW/2, BH/2 - 0.56, 0); scene.add(rightGlass);
+
+  // Black Aluminum Frame Edges
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, BH, BD)),
+    new THREE.LineBasicMaterial({ color: 0x2f3b42 })
+  );
+  edges.position.y = BH/2 - 0.56; scene.add(edges);
+
+  // Sweeping 3D Mossy Driftwood Arch
+  const branchCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-2.15, SOIL_Y + 0.02, -0.35),
+    new THREE.Vector3(-1.1, SOIL_Y + 0.72, -0.05),
+    new THREE.Vector3(0.0, SOIL_Y + 1.16, 0.25),
+    new THREE.Vector3(1.15, SOIL_Y + 0.85, -0.15),
+    new THREE.Vector3(2.15, SOIL_Y + 0.12, -0.35)
+  ]);
+  const branch = new THREE.Mesh(
+    new THREE.TubeGeometry(branchCurve, 44, 0.15, 14, false),
+    new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.92 })
+  );
+  branch.castShadow = true; branch.receiveShadow = true;
+  scene.add(branch);
+
+  // Tropical Monstera & Bromeliad Accent Plants
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x1c6b3b, roughness: 0.48, side: THREE.DoubleSide });
+  for (let i = 0; i < 8; i++) {
+    const lf = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8), leafMat);
+    lf.scale.set(1.3, 0.09, 0.85);
+    lf.position.set(-1.55 + (i % 4) * 0.26, SOIL_Y + 0.22 + Math.floor(i/4)*0.32, -0.82 + Math.sin(i)*0.18);
+    lf.rotation.set(0.35, i * 0.7, 0.25);
+    lf.castShadow = true; scene.add(lf);
+  }
+  const bromMat = new THREE.MeshStandardMaterial({ color: 0xb91c3a, roughness: 0.42, side: THREE.DoubleSide });
+  for (let i = 0; i < 7; i++) {
+    const pet = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.56, 5), bromMat);
+    const a = (i / 7) * Math.PI * 2;
+    pet.position.set(1.18 + Math.cos(a)*0.16, SOIL_Y + 1.05, -0.14 + Math.sin(a)*0.16);
+    pet.rotation.z = -Math.cos(a)*0.95; pet.rotation.x = Math.sin(a)*0.95;
+    pet.castShadow = true; scene.add(pet);
+  }
+
+  // Stone Water Bowl
+  const bowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56, 0.48, 0.16, 22),
+    new THREE.MeshStandardMaterial({ color: 0x45413c, roughness: 0.82 })
+  );
+  bowl.position.set(1.42, SOIL_Y + 0.08, 0.55); bowl.castShadow = true; bowl.receiveShadow = true; scene.add(bowl);
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(0.45, 22),
+    new THREE.MeshPhysicalMaterial({ color: 0x26758c, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.84 })
+  );
+  water.rotation.x = -Math.PI/2; water.position.set(1.42, SOIL_Y + 0.165, 0.55); scene.add(water);
+
+  // ===== Live 3D Articulated Snake (44 vertebrae) =====
+  const N_SEG = 44;
+  const SEG_LEN = 0.095;
+  const spine = [];
+  for (let i = 0; i < N_SEG; i++) {
+    const u = i / (N_SEG - 1);
+    const p = branchCurve.getPoint(Math.min(1, Math.max(0, 0.18 + u * 0.65)));
+    spine.push(new THREE.Vector3(p.x, p.y + 0.17, p.z + Math.sin(u * Math.PI * 3) * 0.12));
+  }
+
+  let curSpecies = 'insularis';
+  const snakeMat = new THREE.MeshPhysicalMaterial({
+    map: SKINS.insularis, roughness: 0.28, metalness: 0.18, clearcoat: 0.72, clearcoatRoughness: 0.22
+  });
+  const snakeGroup = new THREE.Group(); scene.add(snakeGroup);
+  const segMeshes = [];
+  const segGeo = new THREE.SphereGeometry(1, 14, 12);
+  for (let i = 0; i < N_SEG; i++) {
+    const m = new THREE.Mesh(segGeo, snakeMat);
+    m.castShadow = true; m.receiveShadow = true;
+    snakeGroup.add(m); segMeshes.push(m);
+  }
+
+  // Sculpted 3D Viper/Boa Head with glowing eyes & forked tongue
+  const headGroup = new THREE.Group();
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 14), snakeMat);
+  skull.scale.set(1.38, 0.78, 1.05); skull.castShadow = true; headGroup.add(skull);
+  const eyeGeo = new THREE.SphereGeometry(0.032, 10, 10);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf6c94d });
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(0.08, 0.04, 0.095); headGroup.add(eyeL);
+  const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(0.08, 0.04, -0.095); headGroup.add(eyeR);
+  const tongue = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.012, 0.014),
+    new THREE.MeshBasicMaterial({ color: 0xfb7185 })
+  );
+  tongue.position.set(0.28, -0.01, 0); tongue.visible = false; headGroup.add(tongue);
+  scene.add(headGroup);
+
+  // ===== Live 3D Scurrying Mouse =====
+  const mouseGroup = new THREE.Group();
+  const mBodyMat = new THREE.MeshStandardMaterial({ color: 0xe5e0d8, roughness: 0.9 });
+  const mEarMat = new THREE.MeshStandardMaterial({ color: 0xe89ca6, roughness: 0.75 });
+  const mBody = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), mBodyMat);
+  mBody.scale.set(1.32, 0.82, 0.92); mBody.castShadow = true; mouseGroup.add(mBody);
+  const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), mBodyMat);
+  mHead.position.set(0.13, 0.02, 0); mouseGroup.add(mHead);
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), mEarMat); earL.position.set(0.10, 0.08, 0.055); mouseGroup.add(earL);
+  const earR = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), mEarMat); earR.position.set(0.10, 0.08, -0.055); mouseGroup.add(earR);
+  const mTail = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.016, 0.24, 6), mEarMat);
+  mTail.rotation.z = Math.PI/2; mTail.position.set(-0.22, -0.01, 0); mouseGroup.add(mTail);
+  mouseGroup.visible = false; scene.add(mouseGroup);
+
+  // ===== Mist Particles =====
+  const mistGeo = new THREE.BufferGeometry();
+  const mistCount = 90;
+  const mistPos = new Float32Array(mistCount * 3);
+  for (let i = 0; i < mistCount; i++) {
+    mistPos[i*3] = (Math.random() - 0.5) * BW * 0.88;
+    mistPos[i*3+1] = SOIL_Y + Math.random() * 1.9;
+    mistPos[i*3+2] = (Math.random() - 0.5) * BD * 0.82;
+  }
+  mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+  const mistMat = new THREE.PointsMaterial({ color: 0xdff6ff, size: 0.07, transparent: true, opacity: 0.22 });
+  const mistPts = new THREE.Points(mistGeo, mistMat);
+  scene.add(mistPts);
+
+  // ===== Simulation State =====
+  let aiMode = 'rest', aiTimer = 0, headDir = new THREE.Vector3(1, 0, 0);
+  let preyType = null, preyTarget = new THREE.Vector3(), preyDur = 40000;
+  let digestStart = 0, digestDur = 0, hum = 74, lightIdx = 0;
+  const LIGHTS = [
+    { label: '주간등', temp: 27.2, col: 0xfff4dc, amb: 0.34, fog: '#0c1013', int: 2.35 },
+    { label: '노을등', temp: 25.4, col: 0xffa45b, amb: 0.24, fog: '#160e0b', int: 2.1 },
+    { label: '야간등', temp: 23.6, col: 0x5aaaff, amb: 0.14, fog: '#050914', int: 1.75 }
+  ];
+
+  function getDigest() {
+    if (!digestDur) return null;
+    const el = Date.now() - digestStart, p = Math.min(1, el / digestDur);
+    return { p, done: p >= 1, leftMs: Math.max(0, digestDur - el) };
+  }
+
+  // ===== Button Handlers =====
+  document.querySelectorAll('[data-prey]').forEach(btn => btn.onclick = () => {
+    const d = getDigest(); if (d && !d.done) { toast('아직 소화 중이에요!'); return; }
+    if (mouseGroup.visible) { toast('이미 쥐가 뛰어다니고 있어요!'); return; }
+    closeSheets();
+    preyType = btn.dataset.prey;
+    preyDur = preyType === 'pinky' ? 24000 : preyType === 'fuzzy' ? 40000 : 58000;
+    mBodyMat.color.set(preyType === 'pinky' ? 0xf5b8be : preyType === 'fuzzy' ? 0xeae6de : 0xbcb7ae);
+    mouseGroup.scale.setScalar(preyType === 'pinky' ? 0.82 : preyType === 'fuzzy' ? 1.0 : 1.24);
+    mouseGroup.position.set((Math.random()-0.5)*2.4, SOIL_Y + 0.12, 0.35);
+    mouseGroup.visible = true;
+    aiMode = 'stalk';
+    toast('쥐 투입! 바닥을 도망치는 쥐를 추격합니다 🐭💨');
+  });
+
+  document.querySelectorAll('[data-species]').forEach(btn => btn.onclick = () => {
+    curSpecies = btn.dataset.species;
+    snakeMat.map = SKINS[curSpecies];
+    snakeMat.metalness = curSpecies === 'boa' ? 0.55 : 0.18;
+    snakeMat.needsUpdate = true;
+    eyeMat.color.set(curSpecies === 'boa' ? 0x64748b : 0xf6c94d);
+    document.getElementById('spName').textContent = btn.querySelector('.card-title').textContent + ' 3D';
+    document.querySelectorAll('[data-species]').forEach(b => b.classList.toggle('on', b === btn));
+    closeSheets();
+    toast('3D 개체·비늘 텍스처 변경 완료!');
+  });
+
+  document.getElementById('btnMist').onclick = () => {
+    hum = Math.min(96, hum + 8);
+    mistMat.opacity = 0.65;
+    document.getElementById('humVal').textContent = `${hum}%`;
+    toast(`분무 완료 · 습도 ${hum}%`);
+  };
+  document.getElementById('btnLight').onclick = () => {
+    lightIdx = (lightIdx + 1) % 3;
+    const l = LIGHTS[lightIdx];
+    spot.color.set(l.col); spot.intensity = l.int;
+    ledBarMat.color.set(l.col); ambLight.intensity = l.amb;
+    scene.background.set(l.fog); scene.fog.color.set(l.fog);
+    document.getElementById('lightLabel').textContent = l.label;
+    document.getElementById('tempVal').textContent = `${l.temp}°C`;
+  };
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ===== Main 60fps Loop =====
+  const clock = new THREE.Clock();
+  const tmpV = new THREE.Vector3();
+  let tongueTimer = 2.5, tongueOn = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, clock.getDelta());
+    const t = clock.elapsedTime;
+    controls.update();
+
+    if (mistMat.opacity > 0.22) mistMat.opacity = Math.max(0.22, mistMat.opacity - dt * 0.14);
+    for (let i = 0; i < mistCount; i++) {
+      mistPos[i*3+1] += dt * 0.08;
+      if (mistPos[i*3+1] > BH - 0.65) mistPos[i*3+1] = SOIL_Y + 0.05;
+    }
+    mistGeo.attributes.position.needsUpdate = true;
+
+    tongueTimer -= dt;
+    if (tongueTimer <= 0) { tongueOn = 0.42; tongueTimer = 2.8 + Math.random() * 3.8; }
+    if (tongueOn > 0) { tongueOn -= dt; tongue.visible = true; tongue.position.x = 0.24 + Math.sin(t * 45) * 0.04; }
+    else tongue.visible = false;
+
+    const target = new THREE.Vector3();
+    let speed = 0.55;
+
+    if (mouseGroup.visible && (aiMode === 'stalk' || aiMode === 'pose' || aiMode === 'strike')) {
+      const mPos = mouseGroup.position;
+      const dist = spine[0].distanceTo(mPos);
+      if (preyTarget.lengthSq() < 0.01 || mPos.distanceTo(preyTarget) < 0.35 || Math.random() < dt * 1.4) {
+        preyTarget.set((Math.random()-0.5)*(BW-0.9), SOIL_Y + 0.12, (Math.random()-0.5)*(BD-0.9));
+      }
+      tmpV.copy(preyTarget).sub(mPos); tmpV.y = 0;
+      const mSpd = preyType === 'pinky' ? 0.85 : preyType === 'fuzzy' ? 1.25 : 1.65;
+      if (tmpV.length() > 0.02) {
+        tmpV.normalize();
+        mPos.addScaledVector(tmpV, mSpd * dt);
+        mouseGroup.rotation.y = Math.atan2(-tmpV.z, tmpV.x);
+      }
+      mPos.y = SOIL_Y + 0.11 + Math.abs(Math.sin(t * 18)) * 0.03;
+
+      if (aiMode === 'stalk') {
+        target.copy(mPos); speed = 1.45;
+        if (dist < 0.95) { aiMode = 'pose'; aiTimer = 0; toast('S자 타격 자세… 숨 죽이는 중!'); }
+      } else if (aiMode === 'pose') {
+        aiTimer += dt; target.copy(spine[0]).add(new THREE.Vector3(0, 0.08, 0)); speed = 0.15;
+        if (aiTimer > 0.45) { aiMode = 'strike'; toast('덥석!! 전광석화 타격 ⚡'); }
+      } else {
+        target.copy(mPos); speed = 4.2;
+        if (dist < 0.28) { aiMode = 'coil'; aiTimer = 0; toast('포획 성공! 휘감아 삼키는 중…'); }
+      }
+    } else if (aiMode === 'coil') {
+      aiTimer += dt;
+      target.set(mouseGroup.position.x + Math.cos(t*5.5)*0.24, SOIL_Y + 0.16, mouseGroup.position.z + Math.sin(t*5.5)*0.24);
+      speed = 1.9;
+      if (aiTimer > 2.2) { aiMode = 'swallow'; aiTimer = 0; }
+    } else if (aiMode === 'swallow') {
+      aiTimer += dt; target.copy(mouseGroup.position); speed = 0.2;
+      mouseGroup.scale.multiplyScalar(0.985);
+      if (aiTimer > 1.35) {
+        mouseGroup.visible = false;
+        digestStart = Date.now(); digestDur = preyDur;
+        aiMode = 'rest';
+        toast('꿀꺽! 유목 위로 올라가 3D 소화 중 👀');
+      }
+    } else {
+      const bp = branchCurve.getPoint(Math.sin(t * 0.24) * 0.42 + 0.5);
+      target.set(bp.x, bp.y + 0.19, bp.z + Math.cos(t * 0.65) * 0.22);
+      speed = 0.56;
+    }
+
+    // Smooth 3D serpentine steering
+    tmpV.copy(target).sub(spine[0]).normalize();
+    tmpV.x += Math.cos(t * (speed > 1.2 ? 9.5 : 3.2)) * 0.22;
+    tmpV.z += Math.sin(t * (speed > 1.2 ? 9.5 : 3.2)) * 0.26;
+    tmpV.normalize();
+    headDir.lerp(tmpV, Math.min(1, dt * 6)).normalize();
+    spine[0].addScaledVector(headDir, speed * dt);
+    spine[0].x = Math.max(-BW/2+0.25, Math.min(BW/2-0.25, spine[0].x));
+    spine[0].y = Math.max(SOIL_Y+0.12, Math.min(BH-0.75, spine[0].y));
+    spine[0].z = Math.max(-BD/2+0.25, Math.min(BD/2-0.25, spine[0].z));
+
+    for (let i = 1; i < N_SEG; i++) {
+      tmpV.copy(spine[i]).sub(spine[i - 1]);
+      const d = tmpV.length() || 0.001;
+      spine[i].copy(spine[i - 1]).addScaledVector(tmpV, SEG_LEN / d);
+      spine[i].y = Math.max(SOIL_Y + 0.11, spine[i].y);
+    }
+
+    // Update Digestion Bulge & Seg Meshes
+    const dInfo = getDigest();
+    if (dInfo && dInfo.done) { digestDur = 0; toast('3D 소화 완료! ✨'); }
+    const bulgeU = dInfo && !dInfo.done ? 0.1 + dInfo.p * 0.58 : -1;
+
+    for (let i = 0; i < N_SEG; i++) {
+      const u = i / (N_SEG - 1);
+      let r = (curSpecies === 'boa' ? 0.115 : 0.098) * (0.62 + Math.sin(u * Math.PI * 0.92) * 0.58);
+      if (u > 0.65) r *= Math.max(0.18, 1 - (u - 0.65) / 0.36);
+      if (bulgeU >= 0) {
+        const dist = Math.abs(u - bulgeU);
+        if (dist < 0.14) r += Math.pow(Math.cos((dist / 0.14) * Math.PI * 0.5), 2) * 0.095;
+      }
+      segMeshes[i].position.copy(spine[i]);
+      segMeshes[i].scale.set(r * 1.18, r, r * 1.18);
+    }
+    headGroup.position.copy(spine[0]);
+    headGroup.lookAt(spine[0].clone().add(headDir));
+    headGroup.rotateY(-Math.PI / 2);
+
+    // Update HUD labels
+    const sLbl = document.getElementById('stateLabel');
+    const box = document.getElementById('digestBox');
+    if (dInfo && !dInfo.done) {
+      sLbl.textContent = '3D 소화 중'; box.classList.add('show');
+      document.getElementById('digestBar').style.width = `${(dInfo.p * 100).toFixed(1)}%`;
+      const s = Math.ceil(dInfo.leftMs / 1000);
+      document.getElementById('digestTime').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    } else {
+      box.classList.remove('show');
+      sLbl.textContent = aiMode === 'stalk' ? '쥐 추적 중 👀' : aiMode === 'pose' ? 'S자 타격 자세' : aiMode === 'strike' ? '타격!!' : aiMode === 'coil' ? '휘감기·포획' : aiMode === 'swallow' ? '삼키는 중' : '유목 위 휴식';
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
