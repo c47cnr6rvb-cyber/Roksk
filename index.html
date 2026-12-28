@@ -2178,14 +2178,14 @@ function updateSnake(dt, t) {
       S.pathT = clamp(S.pathT + S.pathDir * dt * 0.042, 0.64, 0.92);
       if (S.pathT >= 0.92) S.pathDir = -1; else if (S.pathT <= 0.64) S.pathDir = 1;
       perchAt(S.pathT, TARGET);
-      speed = 0.58; wiggle = 0.30; wiggleFreq = 2.6;
+      speed = 0.58; wiggle = 0.12; wiggleFreq = 2.6;
       S.stateT += dt;
       if (S.stateT > 16) nextFromExplore();
       break;
     }
     case 'basking': {
       perchAt(0.175 + Math.sin(t * 0.3) * 0.01, TARGET);
-      speed = 0.58; wiggle = 0.26; wiggleFreq = 2.4;
+      speed = 0.58; wiggle = 0.10; wiggleFreq = 2.4;
       S.stateT += dt;
       if (S.stateT > 22) nextFromBasking();
       break;
@@ -2193,13 +2193,13 @@ function updateSnake(dt, t) {
     case 'drinking': {
       S.stateT += dt;
       if (S.drinkPhase === 0) {
-        TARGET.set(0.99, -0.10, 0.55); speed = 0.48; wiggle = 0.25; wiggleFreq = 2.4;
+        TARGET.set(0.99, -0.10, 0.55); speed = 0.48; wiggle = 0.14; wiggleFreq = 2.4;
         if (spine[0].distanceTo(TARGET) < 0.18 || S.stateT > 8) { S.drinkPhase = 1; S.stateT = 0; triggerRipple(); }
       } else if (S.drinkPhase === 1) {
         TARGET.set(1.17, -0.242, 0.55); speed = 0.35; wiggle = 0;
         if (S.stateT > 2.6) { S.drinkPhase = 2; S.stateT = 0; S.restT = 0.68; S.pathT = 0.68; }
       } else {
-        perchAt(S.restT, TARGET); speed = 0.55; wiggle = 0.22; wiggleFreq = 2.4;
+        perchAt(S.restT, TARGET); speed = 0.55; wiggle = 0.12; wiggleFreq = 2.4;
         if (spine[0].distanceTo(TARGET) < 0.45 || S.stateT > 11) { S.stateDur = 11 + Math.random() * 6; setState('resting'); }
       }
       break;
@@ -2253,7 +2253,7 @@ function updateSnake(dt, t) {
       S.bulgeU = 0.04 + p * 0.48;
       S.bulgeAmp = 0.085 * smooth(0.0, 0.04, p) * (1 - smooth(0.92, 1.0, p));
       perchAt(S.restT + Math.sin(t * 0.4) * 0.01, TARGET);
-      speed = 0.55; wiggle = 0.12;
+      speed = 0.55; wiggle = 0.06;
       if (p >= 1) {
         S.bulgeAmp = 0; S.bulgeU = -1; S.digestDur = 0;
         S.stateDur = 12 + Math.random() * 6;
