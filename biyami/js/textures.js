@@ -124,17 +124,23 @@
       g.addColorStop(0, 'rgba(120,240,246,0)'); g.addColorStop(0.5, 'rgba(120,240,246,0.22)'); g.addColorStop(1, 'rgba(120,240,246,0)');
       ctx.fillStyle = g; ctx.fillRect(W * (fx - 0.05), 0, W * 0.1, H);
     }
-    // scale mosaic speckles
-    for (let i = 0; i < 2600; i++) {
+    // scale mosaic speckles (rich turquoise dorsal with cobalt/dark mottling)
+    for (let i = 0; i < 2400; i++) {
       const x = W * (0.13 + 0.74 * rand()), y = H * rand(), r = rand();
       const w = 1.4 + rand() * 4.2, h = 3 + rand() * 7;
       let col;
-      if (r < 0.32) col = 'rgba(6,62,86,' + (0.22 + rand() * 0.4) + ')';
-      else if (r < 0.5) col = 'rgba(30,86,208,' + (0.26 + rand() * 0.42) + ')';
-      else if (r < 0.74) col = 'rgba(140,245,250,' + (0.2 + rand() * 0.45) + ')';
-      else if (r < 0.82) col = 'rgba(228,255,255,' + (0.3 + rand() * 0.45) + ')';
+      if (r < 0.4) col = 'rgba(6,62,86,' + (0.22 + rand() * 0.4) + ')';
+      else if (r < 0.6) col = 'rgba(22,78,196,' + (0.24 + rand() * 0.42) + ')';
+      else if (r < 0.78) col = 'rgba(92,232,240,' + (0.18 + rand() * 0.36) + ')';
+      else if (r < 0.84) col = 'rgba(190,250,252,' + (0.22 + rand() * 0.3) + ')';
       else col = 'rgba(10,128,160,' + (0.22 + rand() * 0.35) + ')';
       ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, 6.2832); ctx.fill();
+    }
+    // clearer transverse blotch bands
+    for (let i = 0; i < 13; i++) {
+      const y = H * (0.06 + i * 0.072) + (rand() - 0.5) * H * 0.02;
+      blob(ctx, W * 0.5 + (rand() - 0.5) * W * 0.06, y, W * (0.12 + rand() * 0.03), H * 0.015, rand, 0.3, 'rgba(7,74,98,0.5)', null, 0);
+      for (const sx of [W * 0.28, W * 0.72]) blob(ctx, sx, y + H * 0.012, W * 0.075, H * 0.009, rand, 0.35, 'rgba(12,64,110,0.4)', null, 0);
     }
   };
 

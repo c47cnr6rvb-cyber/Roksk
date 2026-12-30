@@ -45,7 +45,7 @@
         '  vec3 iriV = normalize(vViewPosition);',
         '  float iriF = pow(1.0 - clamp(dot(iriN, iriV), 0.0, 1.0), 2.2);',
         '  vec3 iriC = 0.5 + 0.5 * cos(6.28318 * (iriF * 1.35 + vec3(0.0, 0.33, 0.67)));',
-        '  outgoingLight += iriC * (0.25 + iriF) * uIri * 0.5;',
+        '  outgoingLight += iriC * (0.25 + iriF) * uIri * 0.32;',
         '}',
         target
       ].join('\n'));
@@ -197,9 +197,9 @@
       const bump = skin.bump.clone(); bump.needsUpdate = true; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(13, 44);
       const mat = new THREE.MeshPhysicalMaterial({
         map: skin.albedo, roughnessMap: skin.rough, roughness: 1.0, metalness: 0.0,
-        bumpMap: bump, bumpScale: sp.body.bump,
-        clearcoat: 0.5 + sp.iridescence * 0.3, clearcoatRoughness: Math.max(0.04, sp.body.gloss),
-        envMapIntensity: 1.15
+        bumpMap: bump, bumpScale: sp.body.bump * 0.42,
+        clearcoat: 0.26 + sp.iridescence * 0.22, clearcoatRoughness: Math.max(0.09, sp.body.gloss + 0.06),
+        envMapIntensity: 0.72
       });
       addIridescence(mat, sp.iridescence);
       this.bodyMat = mat;
@@ -252,16 +252,16 @@
     _buildHead() {
       const sp = this.sp, pal = this.pal, hd = sp.head, skin = this.skin, r0 = this._headRefR0;
       const prof = HEAD_PROFILES[hd.type] || HEAD_PROFILES.colubrid;
-      const HL = r0 * 3.1 * hd.len, HW = r0 * 1.52 * hd.width, HH = r0 * 1.24 * hd.height;
+      const HL = r0 * 3.6 * hd.len, HW = r0 * 1.28 * hd.width, HH = r0 * 1.2 * hd.height;
       this.HL = HL; this.HW = HW; this.HH = HH;
 
       const group = new THREE.Group();
-      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(7, 9);
+      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(5, 6);
       const headMat = new THREE.MeshPhysicalMaterial({
-        map: skin.head, roughnessMap: skin.rough, roughness: 0.9, metalness: 0.0,
-        bumpMap: bumpH, bumpScale: sp.body.bump * 0.8,
-        clearcoat: 0.55 + sp.iridescence * 0.3, clearcoatRoughness: Math.max(0.05, sp.body.gloss),
-        envMapIntensity: 1.2
+        map: skin.head, roughnessMap: skin.rough, roughness: 0.95, metalness: 0.0,
+        bumpMap: bumpH, bumpScale: sp.body.bump * 0.26,
+        clearcoat: 0.28 + sp.iridescence * 0.22, clearcoatRoughness: Math.max(0.09, sp.body.gloss + 0.06),
+        envMapIntensity: 0.78
       });
       addIridescence(headMat, sp.iridescence);
       this.headMat = headMat;
@@ -305,20 +305,20 @@
 
       // eyes
       this.eyes = [];
-      const re = r0 * 0.34 * hd.eye;
+      const re = r0 * 0.4 * hd.eye;
       this.eyeR = re;
       for (const s of [1, -1]) {
-        const u = 0.575;
+        const u = 0.56;
         const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
-        const pos = new V3(s * w * 0.78, h * 0.2, HL * u);
-        const dir = new V3(s * 0.86, 0.3, 0.42).normalize();
+        const pos = new V3(s * w * 0.9, h * 0.2, HL * u);
+        const dir = new V3(s * 0.92, 0.24, 0.32).normalize();
         const eg = new THREE.Group();
         eg.position.copy(pos);
         eg.lookAt(pos.clone().add(dir));
         const ball = new THREE.Mesh(new THREE.SphereGeometry(re, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x060608, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }));
         eg.add(ball);
-        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.66, 22), new THREE.MeshPhysicalMaterial({ map: skin.eye, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, emissive: new THREE.Color(pal.eyeIris), emissiveIntensity: 0.16, emissiveMap: skin.eye }));
-        iris.position.z = re * 0.8;
+        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.64, 22), new THREE.MeshPhysicalMaterial({ map: skin.eye, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, emissive: new THREE.Color(pal.eyeIris), emissiveIntensity: 0.16, emissiveMap: skin.eye }));
+        iris.position.z = re * 0.82;
         eg.add(iris);
         const cornea = new THREE.Mesh(new THREE.SphereGeometry(re * 1.06, 18, 14), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }));
         eg.add(cornea);
@@ -331,12 +331,12 @@
       // supraocular brow ridges
       if (hd.brow) {
         for (const s of [1, -1]) {
-          const u = 0.57;
+          const u = 0.555;
           const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
           const brow = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), headMat);
-          brow.scale.set(w * 0.32, re * 0.42, HL * 0.17);
-          brow.position.set(s * w * 0.62, h * 0.86, HL * (u + 0.015));
-          brow.rotation.z = s * -0.22;
+          brow.scale.set(w * 0.34, re * 0.46, HL * 0.19);
+          brow.position.set(s * w * 0.7, h * 0.98, HL * (u + 0.012));
+          brow.rotation.z = s * -0.2;
           brow.castShadow = true;
           group.add(brow);
         }
@@ -349,7 +349,7 @@
           for (const [u, hf, rf] of [[0.7, 0.24, 0.25], [0.81, 0.18, 0.21], [0.9, 0.1, 0.15]]) {
             const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
             const pit = new THREE.Mesh(new THREE.SphereGeometry(re * rf, 8, 6), pitMat);
-            pit.position.set(s * w * 0.83, h * hf, HL * u);
+            pit.position.set(s * w * 0.88, h * hf, HL * u);
             group.add(pit);
           }
         }
@@ -546,7 +546,7 @@
         const dirA = a.dir || 0;
         this._genSCoil(out, a.x, a.z, L, base, a.phase, dirA, a.lift != null ? a.lift : 0.45);
       } else if (pose === 'branch' || pose === 'drape') {
-        this._genBranch(out, L, a, pose === 'drape');
+        this._genBranch(out, L, a, pose === 'drape', targetRoll);
       } else {
         this._genCoil(out, a.x, a.z, 3.1, 0.52, L, base, 0.2, a.phase, 1);
       }
@@ -692,7 +692,7 @@
       void joinY;
     }
 
-    _genBranch(out, len, a, drape) {
+    _genBranch(out, len, a, drape, targetRoll) {
       const w = this.world;
       const br = w && w.branch;
       if (!br) { this._genCoil(out, a.x, a.z, 3.0, 0.5, len, a.y || 0, 0.2, a.phase, 1); return; }
@@ -736,7 +736,14 @@
       }
       xStart = clamp(xStart, br.ax + 0.2, Math.max(br.ax + 0.2, br.bx - 0.2 - xSpan));
       const shiftX = xStart - raw[0].x;
-      for (let i = 0; i < N; i++) { out[i].copy(raw[i]); out[i].x += shiftX; }
+      for (let i = 0; i < N; i++) {
+        out[i].copy(raw[i]); out[i].x += shiftX;
+        if (targetRoll) {
+          const s = i / (N - 1);
+          const th = Math.sin(s * wraps * Math.PI * 2 + 0.6) * A;
+          targetRoll[i] = -th; // 배가 가지 표면을 향하도록 몸을 굴린다
+        }
+      }
     }
 
     /* ---------- per-frame update ---------- */
@@ -893,7 +900,7 @@
       this.bodyMat.color.setRGB(cr * (1 - 0.06 * blue), cg * (1 - 0.03 * blue), cb + 0.06 * blue);
       this.headMat.color.copy(this.bodyMat.color);
       // clearcoat roughness up during blue
-      this.bodyMat.clearcoat = (0.5 + this.sp.iridescence * 0.3) * (1 - 0.6 * blue);
+      this.bodyMat.clearcoat = (0.26 + this.sp.iridescence * 0.22) * (1 - 0.6 * blue);
     }
 
     setVisible(v) {
