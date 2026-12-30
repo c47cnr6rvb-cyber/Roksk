@@ -74,15 +74,17 @@
   function drawBodyBase(ctx, W, H, pal) {
     const g = ctx.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0.00, pal.belly);
-    g.addColorStop(0.085, pal.belly);
-    g.addColorStop(0.16, mixHex(pal.belly, pal.flank, 0.6));
-    g.addColorStop(0.26, pal.flank);
-    g.addColorStop(0.40, mixHex(pal.flank, pal.dorsal, 0.72));
+    g.addColorStop(0.055, pal.belly);
+    g.addColorStop(0.105, mixHex(pal.belly, pal.flank, 0.72));
+    g.addColorStop(0.17, pal.flank);
+    g.addColorStop(0.32, mixHex(pal.flank, pal.dorsal, 0.55));
+    g.addColorStop(0.44, pal.dorsal);
     g.addColorStop(0.50, pal.dorsal);
-    g.addColorStop(0.60, mixHex(pal.flank, pal.dorsal, 0.72));
-    g.addColorStop(0.74, pal.flank);
-    g.addColorStop(0.84, mixHex(pal.belly, pal.flank, 0.6));
-    g.addColorStop(0.915, pal.belly);
+    g.addColorStop(0.56, pal.dorsal);
+    g.addColorStop(0.68, mixHex(pal.flank, pal.dorsal, 0.55));
+    g.addColorStop(0.83, pal.flank);
+    g.addColorStop(0.895, mixHex(pal.belly, pal.flank, 0.72));
+    g.addColorStop(0.945, pal.belly);
     g.addColorStop(1.00, pal.belly);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
@@ -118,10 +120,10 @@
     let g = ctx.createLinearGradient(W * 0.34, 0, W * 0.66, 0);
     g.addColorStop(0, 'rgba(6,78,108,0)'); g.addColorStop(0.5, 'rgba(6,66,96,0.3)'); g.addColorStop(1, 'rgba(6,78,108,0)');
     ctx.fillStyle = g; ctx.fillRect(W * 0.34, 0, W * 0.32, H);
-    // bright flank streaks
-    for (const fx of [0.215, 0.785]) {
+    // bright flank streaks (subtle)
+    for (const fx of [0.2, 0.8]) {
       g = ctx.createLinearGradient(W * (fx - 0.05), 0, W * (fx + 0.05), 0);
-      g.addColorStop(0, 'rgba(120,240,246,0)'); g.addColorStop(0.5, 'rgba(120,240,246,0.22)'); g.addColorStop(1, 'rgba(120,240,246,0)');
+      g.addColorStop(0, 'rgba(120,240,246,0)'); g.addColorStop(0.5, 'rgba(120,240,246,0.10)'); g.addColorStop(1, 'rgba(120,240,246,0)');
       ctx.fillStyle = g; ctx.fillRect(W * (fx - 0.05), 0, W * 0.1, H);
     }
     // scale mosaic speckles (rich turquoise dorsal with cobalt/dark mottling)

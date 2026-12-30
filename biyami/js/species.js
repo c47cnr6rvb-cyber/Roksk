@@ -12,7 +12,7 @@
       tip: '공기 중 습도를 70~80%로 유지하고, 나뭇가지 위 바스킹 자리를 좋아해요. 탈피 전에는 다루지 마세요.',
       nickname: '루미',
       palette: {
-        dorsal: '#12b7cf', dorsal2: '#0a86a8', flank: '#0f84ac', belly: '#d5eef0',
+        dorsal: '#12b7cf', dorsal2: '#0a86a8', flank: '#0f9fc0', belly: '#cfe7e6',
         pattern: '#0a4f69', pattern2: '#2157cf', fleck: '#a9f5f8', outline: '#062f40',
         eyeIris: '#ff9a2a', tongue: '#0c141e'
       },

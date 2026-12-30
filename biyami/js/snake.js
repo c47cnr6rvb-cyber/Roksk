@@ -382,7 +382,7 @@
         const fangMat = new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: 0.3 });
         for (const s of [1, -1]) {
           const fang = new THREE.Mesh(new THREE.ConeGeometry(re * 0.16, HL * 0.13, 7), fangMat);
-          fang.position.set(s * HW * 0.3, -HH * 0.5, HL * 0.86);
+          fang.position.set(s * HW * 0.24, -HH * 0.46, HL * 0.8);
           fang.rotation.x = Math.PI;
           group.add(fang);
         }
@@ -590,7 +590,7 @@
         const rad = this.bodyRadius(t, i);
         let y = baseY + rad * 0.88 + (1 - s) * 0.02;
         y = Math.max(y, this._worldGround(x, z, rad) + rad * 0.0);
-        if (i < 10) { const k = (1 - i / 10); y += lift * 0.55 * k * k * (0.55 + 0.45 * (L / 7)); }
+        if (i < 14) { const k = (1 - i / 14); y += lift * 0.34 * k * k * (0.55 + 0.45 * (L / 7)); }
         // resting head slightly forward
         out[i].set(x, y, z);
       }
