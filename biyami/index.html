@@ -213,7 +213,7 @@
 
 <script>
   window.__bvErrors = [];
-  window.addEventListener('error', function (e) { try { window.__bvErrors.push(String(e.message || (e.error && e.error.stack) || e.error || e)); } catch (_) {} });
+  window.addEventListener('error', function (e) { try { window.__bvErrors.push(String((e.error && e.error.stack) || e.message || e.error || e)); } catch (_) {} });
   window.addEventListener('unhandledrejection', function (e) { try { window.__bvErrors.push('rejection: ' + String(e.reason && e.reason.stack || e.reason)); } catch (_) {} });
 </script>
 <script src="vendor/three.min.js"></script>

@@ -263,7 +263,7 @@
       this._syncBranch();
       // heat overlay fit
       if (this.heatMat) {
-        this.heatMat.uniforms.uW.value = T.W; this.heatMat.uniforms.uD.value = T.D;
+        this.heatMat.uniforms.uWarm.value = T.W; this.heatMat.uniforms.uD.value = T.D;
         this.heatMesh.scale.set(T.W, T.D, 1);
       }
       if (this.dustGeo) this._layoutDust();
