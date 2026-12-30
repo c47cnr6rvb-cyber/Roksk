@@ -256,15 +256,18 @@
       this.HL = HL; this.HW = HW; this.HH = HH;
 
       const group = new THREE.Group();
-      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(5, 6);
+      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(3, 4);
       const headMat = new THREE.MeshPhysicalMaterial({
         map: skin.head, roughnessMap: skin.rough, roughness: 0.95, metalness: 0.0,
-        bumpMap: bumpH, bumpScale: sp.body.bump * 0.26,
+        bumpMap: bumpH, bumpScale: sp.body.bump * 0.18,
         clearcoat: 0.28 + sp.iridescence * 0.22, clearcoatRoughness: Math.max(0.09, sp.body.gloss + 0.06),
         envMapIntensity: 0.78
       });
       addIridescence(headMat, sp.iridescence);
       this.headMat = headMat;
+      const smoothMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.dorsal2), roughness: 0.4, metalness: 0.0, clearcoat: 0.45, clearcoatRoughness: 0.22, envMapIntensity: 0.7 });
+      addIridescence(smoothMat, sp.iridescence * 0.6);
+      this.smoothMat = smoothMat;
 
       // upper head loft: z from -HL*0.12 to HL*0.88 (origin at neck attach)
       const headGeo = makeLoftGeometry(prof.W, prof.H, HL, HW, HH, 26, 22, prof.pow, 0);
@@ -274,8 +277,8 @@
       this.headMesh = headMesh;
 
       // rostral tip cap
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), headMat);
-      tip.scale.set(HW * 0.15, HH * 0.16, HW * 0.11);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), smoothMat);
+      tip.scale.set(HW * 0.13, HH * 0.13, HW * 0.09);
       tip.position.set(0, 0, HL * 0.995);
       group.add(tip);
 
@@ -283,14 +286,14 @@
       const chinMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.belly), roughness: 0.52, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.3 });
       this.chinMat = chinMat;
 
-      // lower jaw
+      // lower jaw (tucked under the upper head, narrower)
       const jawGroup = new THREE.Group();
-      const jHL = HL * 0.86;
-      const jawGeo = makeLoftGeometry(prof.W.map(v => v * 0.84), prof.H.map(v => v * 0.34), jHL, HW, HH, 18, 12, prof.pow, 0);
+      const jHL = HL * 0.9;
+      const jawGeo = makeLoftGeometry(prof.W.map(v => v * 0.62), prof.H.map(v => v * 0.30), jHL, HW, HH, 18, 12, prof.pow, 0);
       const jawMesh = new THREE.Mesh(jawGeo, chinMat);
       jawMesh.castShadow = true;
       jawGroup.add(jawMesh);
-      jawGroup.position.set(0, -HH * 0.46, HL * 0.14);
+      jawGroup.position.set(0, -HH * 0.56, HL * 0.1);
       group.add(jawGroup);
       this.jawGroup = jawGroup;
       this.jawMesh = jawMesh;
@@ -298,8 +301,8 @@
       // mouth interior (pink)
       const mouthMat = new THREE.MeshStandardMaterial({ color: 0xb85362, roughness: 0.55 });
       const mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mouthMat);
-      mouth.scale.set(HW * 0.56, HH * 0.4, HL * 0.32);
-      mouth.position.set(0, -HH * 0.38, HL * 0.56);
+      mouth.scale.set(HW * 0.42, HH * 0.26, HL * 0.26);
+      mouth.position.set(0, -HH * 0.42, HL * 0.42);
       group.add(mouth);
       this.mouth = mouth;
 
@@ -311,7 +314,7 @@
         const u = 0.56;
         const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
         const pos = new V3(s * w * 0.9, h * 0.2, HL * u);
-        const dir = new V3(s * 0.92, 0.24, 0.32).normalize();
+        const dir = new V3(s * 0.8, 0.22, 0.56).normalize();
         const eg = new THREE.Group();
         eg.position.copy(pos);
         eg.lookAt(pos.clone().add(dir));
@@ -333,10 +336,10 @@
         for (const s of [1, -1]) {
           const u = 0.555;
           const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
-          const brow = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), headMat);
-          brow.scale.set(w * 0.34, re * 0.46, HL * 0.19);
-          brow.position.set(s * w * 0.7, h * 0.98, HL * (u + 0.012));
-          brow.rotation.z = s * -0.2;
+          const brow = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), smoothMat);
+          brow.scale.set(w * 0.3, re * 0.36, HL * 0.18);
+          brow.position.set(s * w * 0.68, h * 0.92, HL * (u + 0.012));
+          brow.rotation.z = s * -0.18;
           brow.castShadow = true;
           group.add(brow);
         }
@@ -387,7 +390,7 @@
 
       // hognose upturned shovel snout
       if (hd.type === 'hognose') {
-        const horn = new THREE.Mesh(new THREE.ConeGeometry(HW * 0.22, HH * 0.62, 10), headMat);
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(HW * 0.22, HH * 0.62, 10), smoothMat);
         horn.position.set(0, HH * 0.14, HL * 0.95);
         horn.rotation.x = 0.95;
         horn.scale.set(1, 1, 0.75);
