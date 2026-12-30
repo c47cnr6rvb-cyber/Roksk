@@ -16,7 +16,7 @@
         pattern: '#0a4f69', pattern2: '#2157cf', fleck: '#a9f5f8', outline: '#062f40',
         eyeIris: '#ff9a2a', tongue: '#0c141e'
       },
-      head: { type: 'viper', len: 0.96, width: 1.58, height: 0.92, brow: true, pits: 'loreal', eye: 1.02, pupil: 'slit' },
+      head: { type: 'viper', len: 0.96, width: 1.58, height: 0.8, brow: true, pits: 'loreal', eye: 1.02, pupil: 'slit' },
       body: { girth: 0.0255, tailFrac: 0.24, neck: 0.78, taper: 0.5, gloss: 0.14, bump: 0.040, scale: 'keeled' },
       growth: { hatchCm: 22, adultCm: 72, startG: 4, adultG: 95, feedEvery: 420, growthPerShed: 1.09 },
       prey: [['pinky', '핑키', 3], ['fuzzy', '퍼지', 6], ['mouse', '성체 마우스', 14]],
@@ -56,7 +56,7 @@
         pattern: '#c8944e', pattern2: '#e0b06a', fleck: '#d8ac68', outline: '#120a06',
         eyeIris: '#8a6428', tongue: '#151018'
       },
-      head: { type: 'python', len: 0.95, width: 1.26, height: 0.9, brow: true, pits: 'labial', eye: 0.9, pupil: 'slit' },
+      head: { type: 'python', len: 0.95, width: 1.26, height: 0.86, brow: true, pits: 'labial', eye: 0.9, pupil: 'slit' },
       body: { girth: 0.036, tailFrac: 0.14, neck: 0.86, taper: 0.52, gloss: 0.2, bump: 0.03, scale: 'smooth' },
       growth: { hatchCm: 28, adultCm: 105, startG: 55, adultG: 1500, feedEvery: 600, growthPerShed: 1.075 },
       prey: [['fuzzy', '퍼지', 7], ['mouse', '성체 마우스', 22], ['rat', '작은 랫', 45]],
@@ -135,7 +135,7 @@
         pattern: '#f2ffd8', pattern2: '#ffe66b', fleck: '#ffffff', outline: '#175e28',
         eyeIris: '#e0b830', tongue: '#12101a'
       },
-      head: { type: 'python', len: 1.12, width: 1.4, height: 0.9, brow: true, pits: 'labial', eye: 0.95, pupil: 'slit' },
+      head: { type: 'python', len: 1.12, width: 1.4, height: 0.82, brow: true, pits: 'labial', eye: 0.95, pupil: 'slit' },
       body: { girth: 0.019, tailFrac: 0.24, neck: 0.74, taper: 0.5, gloss: 0.18, bump: 0.038, scale: 'keeled' },
       growth: { hatchCm: 28, adultCm: 130, startG: 6, adultG: 450, feedEvery: 540, growthPerShed: 1.085 },
       prey: [['pinky', '핑키', 3], ['fuzzy', '퍼지', 7], ['mouse', '성체 마우스', 20]],
@@ -155,7 +155,7 @@
         pattern: '#211812', pattern2: '#30231a', fleck: '#3a3350', outline: '#040406',
         eyeIris: '#9aa0a8', tongue: '#14101a'
       },
-      head: { type: 'boa', len: 1.12, width: 1.26, height: 0.9, brow: true, pits: 'labial', eye: 0.95, pupil: 'slit' },
+      head: { type: 'boa', len: 1.12, width: 1.26, height: 0.8, brow: true, pits: 'labial', eye: 0.95, pupil: 'slit' },
       body: { girth: 0.03, tailFrac: 0.16, neck: 0.86, taper: 0.52, gloss: 0.08, bump: 0.026, scale: 'smooth' },
       growth: { hatchCm: 32, adultCm: 140, startG: 20, adultG: 2200, feedEvery: 600, growthPerShed: 1.075 },
       prey: [['fuzzy', '퍼지', 8], ['mouse', '성체 마우스', 24], ['rat', '작은 랫', 50]],

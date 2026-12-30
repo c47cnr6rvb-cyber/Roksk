@@ -14,7 +14,7 @@
   const HEAD_PROFILES = {
     viper: {
       W: [0.56, 0.80, 0.98, 1.0, 0.94, 0.82, 0.64, 0.46, 0.30, 0.17],
-      H: [0.70, 0.82, 0.88, 0.86, 0.80, 0.70, 0.58, 0.46, 0.34, 0.22], pow: 2.55
+      H: [0.70, 0.82, 0.88, 0.86, 0.80, 0.70, 0.58, 0.46, 0.34, 0.22], pow: 2.9
     },
     python: {
       W: [0.62, 0.86, 1.0, 1.0, 0.96, 0.90, 0.80, 0.66, 0.50, 0.34],
@@ -194,12 +194,12 @@
       this.bodyGeo = geo;
 
       const sp = this.sp, skin = this.skin;
-      const bump = skin.bump.clone(); bump.needsUpdate = true; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(13, 44);
+      const bump = skin.bump.clone(); bump.needsUpdate = true; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(16, 56);
       const mat = new THREE.MeshPhysicalMaterial({
         map: skin.albedo, roughnessMap: skin.rough, roughness: 1.0, metalness: 0.0,
-        bumpMap: bump, bumpScale: sp.body.bump * 0.42,
-        clearcoat: 0.26 + sp.iridescence * 0.22, clearcoatRoughness: Math.max(0.09, sp.body.gloss + 0.06),
-        envMapIntensity: 0.72
+        bumpMap: bump, bumpScale: sp.body.bump * 0.75,
+        clearcoat: 0.22 + sp.iridescence * 0.2, clearcoatRoughness: Math.max(0.1, sp.body.gloss + 0.08),
+        envMapIntensity: 0.66
       });
       addIridescence(mat, sp.iridescence);
       this.bodyMat = mat;
@@ -256,16 +256,16 @@
       this.HL = HL; this.HW = HW; this.HH = HH;
 
       const group = new THREE.Group();
-      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(3, 4);
+      const bumpH = skin.bump.clone(); bumpH.needsUpdate = true; bumpH.wrapS = bumpH.wrapT = THREE.RepeatWrapping; bumpH.repeat.set(5, 6);
       const headMat = new THREE.MeshPhysicalMaterial({
         map: skin.head, roughnessMap: skin.rough, roughness: 0.95, metalness: 0.0,
-        bumpMap: bumpH, bumpScale: sp.body.bump * 0.18,
-        clearcoat: 0.28 + sp.iridescence * 0.22, clearcoatRoughness: Math.max(0.09, sp.body.gloss + 0.06),
-        envMapIntensity: 0.78
+        bumpMap: bumpH, bumpScale: sp.body.bump * 0.085,
+        clearcoat: 0.24 + sp.iridescence * 0.2, clearcoatRoughness: Math.max(0.1, sp.body.gloss + 0.08),
+        envMapIntensity: 0.68
       });
       addIridescence(headMat, sp.iridescence);
       this.headMat = headMat;
-      const smoothMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.dorsal2), roughness: 0.4, metalness: 0.0, clearcoat: 0.45, clearcoatRoughness: 0.22, envMapIntensity: 0.7 });
+      const smoothMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.dorsal2), roughness: 0.46, metalness: 0.0, clearcoat: 0.28, clearcoatRoughness: 0.26, envMapIntensity: 0.45 });
       addIridescence(smoothMat, sp.iridescence * 0.6);
       this.smoothMat = smoothMat;
 
@@ -283,17 +283,17 @@
       group.add(tip);
 
       // chin / jaw material
-      const chinMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.belly), roughness: 0.52, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+      const chinMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(pal.belly).lerp(new THREE.Color(pal.flank), 0.2), roughness: 0.55, metalness: 0.0, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.5 });
       this.chinMat = chinMat;
 
       // lower jaw (tucked under the upper head, narrower)
       const jawGroup = new THREE.Group();
-      const jHL = HL * 0.9;
-      const jawGeo = makeLoftGeometry(prof.W.map(v => v * 0.62), prof.H.map(v => v * 0.30), jHL, HW, HH, 18, 12, prof.pow, 0);
+      const jHL = HL * 0.8;
+      const jawGeo = makeLoftGeometry(prof.W.map(v => v * 0.6), prof.H.map(v => v * 0.26), jHL, HW, HH, 18, 12, prof.pow, 0);
       const jawMesh = new THREE.Mesh(jawGeo, chinMat);
       jawMesh.castShadow = true;
       jawGroup.add(jawMesh);
-      jawGroup.position.set(0, -HH * 0.56, HL * 0.1);
+      jawGroup.position.set(0, -HH * 0.54, HL * 0.08);
       group.add(jawGroup);
       this.jawGroup = jawGroup;
       this.jawMesh = jawMesh;
@@ -301,8 +301,8 @@
       // mouth interior (pink)
       const mouthMat = new THREE.MeshStandardMaterial({ color: 0xb85362, roughness: 0.55 });
       const mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mouthMat);
-      mouth.scale.set(HW * 0.42, HH * 0.26, HL * 0.26);
-      mouth.position.set(0, -HH * 0.42, HL * 0.42);
+      mouth.scale.set(HW * 0.36, HH * 0.22, HL * 0.22);
+      mouth.position.set(0, -HH * 0.44, HL * 0.4);
       group.add(mouth);
       this.mouth = mouth;
 
@@ -320,10 +320,10 @@
         eg.lookAt(pos.clone().add(dir));
         const ball = new THREE.Mesh(new THREE.SphereGeometry(re, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x060608, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }));
         eg.add(ball);
-        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.64, 22), new THREE.MeshPhysicalMaterial({ map: skin.eye, roughness: 0.25, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, emissive: new THREE.Color(pal.eyeIris), emissiveIntensity: 0.16, emissiveMap: skin.eye }));
-        iris.position.z = re * 0.82;
+        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.68, 22), new THREE.MeshBasicMaterial({ map: skin.eye, toneMapped: false }));
+        iris.position.z = re * 0.821;
         eg.add(iris);
-        const cornea = new THREE.Mesh(new THREE.SphereGeometry(re * 1.06, 18, 14), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }));
+        const cornea = new THREE.Mesh(new THREE.SphereGeometry(re * 1.06, 18, 14), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, envMapIntensity: 0.8 }));
         eg.add(cornea);
         const cloudy = new THREE.Mesh(new THREE.SphereGeometry(re * 1.025, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd2e2ee, transparent: true, opacity: 0, depthWrite: false }));
         eg.add(cloudy);
@@ -337,9 +337,9 @@
           const u = 0.555;
           const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
           const brow = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), smoothMat);
-          brow.scale.set(w * 0.3, re * 0.36, HL * 0.18);
-          brow.position.set(s * w * 0.68, h * 0.92, HL * (u + 0.012));
-          brow.rotation.z = s * -0.18;
+          brow.scale.set(w * 0.28, re * 0.22, HL * 0.17);
+          brow.position.set(s * w * 0.66, h * 0.78, HL * (u + 0.01));
+          brow.rotation.z = s * -0.12;
           brow.castShadow = true;
           group.add(brow);
         }
