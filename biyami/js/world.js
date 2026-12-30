@@ -107,11 +107,11 @@
       // room floor
       const floorTex = E.wood.clone(); floorTex.needsUpdate = true; floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(6, 6);
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 26), new THREE.MeshStandardMaterial({ map: floorTex, color: 0x8a6a4a, roughness: 0.85 }));
-      floor.rotation.x = -Math.PI / 2; floor.position.set(0, -4.15, 3.5); floor.receiveShadow = true;
+      floor.rotation.x = -Math.PI / 2; floor.position.set(0, -2.74, 3.5); floor.receiveShadow = true;
       roomGroup.add(floor);
       // soft rug
       const rug = new THREE.Mesh(new THREE.CircleGeometry(5.2, 40), new THREE.MeshStandardMaterial({ color: 0x6a3f34, roughness: 1 }));
-      rug.rotation.x = -Math.PI / 2; rug.position.set(0, -4.13, 4.2); rug.scale.set(1.5, 1, 1); rug.receiveShadow = true;
+      rug.rotation.x = -Math.PI / 2; rug.position.set(0, -2.72, 4.2); rug.scale.set(1.5, 1, 1); rug.receiveShadow = true;
       roomGroup.add(rug);
       this.scene.add(roomGroup);
     }
@@ -190,7 +190,7 @@
       // wooden cabinet below
       const wTex = E.wood.clone(); wTex.needsUpdate = true; wTex.wrapS = wTex.wrapT = THREE.RepeatWrapping; wTex.repeat.set(W * 0.3, 1.4);
       const cabMat = new THREE.MeshStandardMaterial({ map: wTex, color: 0xb08a62, roughness: 0.62, metalness: 0.05 });
-      const cabH = 3.6;
+      const cabH = 2.6;
       const cab = box(W + 1.1, cabH, D + 0.9, cabMat, 0, -0.08 - cabH / 2, 0);
       g.add(cab);
       const topBoard = box(W + 1.3, 0.14, D + 1.05, frameMat, 0, -0.075, 0);
@@ -198,10 +198,10 @@
       const drawerMat = new THREE.MeshStandardMaterial({ map: wTex.clone(), color: 0x9a744e, roughness: 0.6 });
       drawerMat.map.needsUpdate = true;
       for (const sx of [-1, 1]) {
-        const dr = box((W + 0.9) / 2 - 0.14, 1.25, 0.06, drawerMat, sx * (W + 0.9) / 4, -1.35, (D + 0.9) / 2 + 0.035);
+        const dr = box((W + 0.9) / 2 - 0.14, 1.0, 0.06, drawerMat, sx * (W + 0.9) / 4, -1.0, (D + 0.9) / 2 + 0.035);
         g.add(dr);
         const handle = cyl(0.035, 0.035, 0.5, 10, new THREE.MeshStandardMaterial({ color: 0x2c2e32, metalness: 0.8, roughness: 0.35 }));
-        handle.rotation.z = Math.PI / 2; handle.position.set(sx * (W + 0.9) / 4, -1.35, (D + 0.9) / 2 + 0.1);
+        handle.rotation.z = Math.PI / 2; handle.position.set(sx * (W + 0.9) / 4, -1.0, (D + 0.9) / 2 + 0.1);
         g.add(handle);
       }
 
@@ -787,10 +787,10 @@
       const T = this.tank; if (!T) return [];
       const rock = this.decor.rock;
       return [
-        { id: 'bask', v: new V3(rock ? rock.x : -T.W * 0.25, 0.3, rock ? rock.z : 0.4), label: '바스킹 스팟', temp: this.temps.basking, key: 'basking' },
-        { id: 'warm', v: new V3(-T.W * 0.34, 0.2, T.D * 0.28), label: '온수측', temp: this.temps.warm, key: 'warm' },
-        { id: 'cool', v: new V3(T.W * 0.34, 0.2, T.D * 0.3), label: '냉수측', temp: this.temps.cool, key: 'cool' },
-        { id: 'humid', v: new V3(this.decor.humidHide.x, 0.5, this.decor.humidHide.z), label: '습식 은신처', temp: this.temps.humid, key: 'humid' }
+        { id: 'bask', v: new V3(rock ? rock.x : -T.W * 0.25, 0.62, rock ? rock.z : 0.4), label: '바스킹 스팟', temp: this.temps.basking, key: 'basking' },
+        { id: 'warm', v: new V3(-T.W * 0.44, 0.35, -T.D * 0.3), label: '온수측', temp: this.temps.warm, key: 'warm' },
+        { id: 'cool', v: new V3(T.W * 0.42, 0.35, T.D * 0.38), label: '냉수측', temp: this.temps.cool, key: 'cool' },
+        { id: 'humid', v: new V3(this.decor.humidHide.x, 0.72, this.decor.humidHide.z), label: '습식 은신처', temp: this.temps.humid, key: 'humid' }
       ];
     }
 

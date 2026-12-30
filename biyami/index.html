@@ -156,6 +156,12 @@
   .boot-bar{margin-top:14px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
   .boot-bar i{display:block;height:100%;width:30%;border-radius:99px;background:linear-gradient(90deg,#ffb45e,#3fd6e0);transition:width .3s;}
   #errBox{position:fixed;left:8px;bottom:8px;z-index:200;max-width:90vw;font:11px/1.35 monospace;color:#ffb3ad;background:rgba(30,8,8,.86);padding:6px 8px;border-radius:8px;display:none;white-space:pre-wrap;}
+  @media (max-width:520px){
+    .heat-label{font-size:9px;padding:3px 6px 2px;border-radius:8px;}
+    .heat-label b{font-size:11px;}
+    .heat-label i{font-size:8.5px;}
+    #meters{min-width:128px;padding:7px 10px 6px;}
+  }
   @media (min-width:760px){
     #plaqueName{font-size:17px;}
     #bottom{padding-bottom:14px;}
@@ -222,11 +228,11 @@
   window.addEventListener('unhandledrejection', function (e) { try { window.__bvErrors.push('rejection: ' + String(e.reason && e.reason.stack || e.reason)); } catch (_) {} });
 </script>
 <script src="vendor/three.min.js"></script>
-<script src="js/species.js?v=19"></script>
-<script src="js/textures.js?v=19"></script>
-<script src="js/snake.js?v=19"></script>
-<script src="js/world.js?v=19"></script>
-<script src="js/audio.js?v=19"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/species.js?v=20"></script>
+<script src="js/textures.js?v=20"></script>
+<script src="js/snake.js?v=20"></script>
+<script src="js/world.js?v=20"></script>
+<script src="js/audio.js?v=20"></script>
+<script src="js/app.js?v=20"></script>
 </body>
 </html>
