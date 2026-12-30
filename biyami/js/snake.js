@@ -486,6 +486,10 @@
       this.mode = 'rest';
       this.pose = pose;
       const a = Object.assign({}, this.poseAnchor, anchor || {});
+      if (!anchor || anchor.lift == null) {
+        const dl = { coil: 0.2, bask: 0.3, hide: 0.03, scoil: 0.42 };
+        if (dl[pose] != null) a.lift = dl[pose];
+      }
       a.phase = Math.random() * 6.2832;
       this.poseAnchor = a;
     }
@@ -583,7 +587,7 @@
         const rad = this.bodyRadius(t, i);
         let y = baseY + rad * 0.88 + (1 - s) * 0.02;
         y = Math.max(y, this._worldGround(x, z, rad) + rad * 0.0);
-        if (i < 6) { const k = (1 - i / 6); y += lift * k * k * (0.55 + 0.45 * (L / 7)); }
+        if (i < 10) { const k = (1 - i / 10); y += lift * 0.55 * k * k * (0.55 + 0.45 * (L / 7)); }
         // resting head slightly forward
         out[i].set(x, y, z);
       }

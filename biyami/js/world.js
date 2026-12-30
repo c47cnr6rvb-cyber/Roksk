@@ -295,7 +295,7 @@
       {
         const g = new THREE.Group();
         const rockTex = E.rock.clone(); rockTex.needsUpdate = true; rockTex.wrapS = rockTex.wrapT = THREE.RepeatWrapping; rockTex.repeat.set(1, 1);
-        const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: 0xa9a196, roughness: 0.86, metalness: 0.02 });
+        const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, color: 0x8d8479, roughness: 0.86, metalness: 0.02 });
         const geo = new THREE.DodecahedronGeometry(0.56, 2);
         const p = geo.attributes.position;
         for (let i = 0; i < p.count; i++) {
@@ -305,11 +305,11 @@
         }
         geo.computeVertexNormals();
         const main = new THREE.Mesh(geo, rockMat);
-        main.scale.set(1.15, 0.34, 0.95); main.position.y = 0.1; main.castShadow = true; main.receiveShadow = true;
+        main.scale.set(1.15, 0.42, 0.95); main.position.y = 0.12; main.castShadow = true; main.receiveShadow = true;
         g.add(main);
         const sub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), rockMat);
         sub.scale.set(1.1, 0.6, 1.0); sub.position.set(0.62, 0.09, 0.3); sub.castShadow = true; g.add(sub);
-        this.decor.rockTopY = 0.27;
+        this.decor.rockTopY = 0.34;
         mkItem('rock', g, 0.72, 0.56, 'floor');
       }
       // --- warm bark hide
@@ -400,8 +400,8 @@
         const g = new THREE.Group();
         this.fernMat = new THREE.MeshStandardMaterial({ map: E.fern, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.7 });
         const leaves = [];
-        const geo = new THREE.PlaneGeometry(0.46, 0.95);
-        geo.translate(0, 0.475, 0);
+        const geo = new THREE.PlaneGeometry(0.56, 1.2);
+        geo.translate(0, 0.6, 0);
         for (let i = 0; i < 11; i++) {
           const a = (i / 11) * Math.PI * 2 + 0.3;
           const m = new THREE.Mesh(geo, this.fernMat);
@@ -420,8 +420,8 @@
         const g = new THREE.Group();
         this.bromMat = new THREE.MeshStandardMaterial({ map: E.bromeliad, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.65 });
         const leaves = [];
-        const geo = new THREE.PlaneGeometry(0.22, 0.58);
-        geo.translate(0, 0.29, 0);
+        const geo = new THREE.PlaneGeometry(0.28, 0.72);
+        geo.translate(0, 0.36, 0);
         for (let i = 0; i < 13; i++) {
           const a = (i / 13) * Math.PI * 2;
           const m = new THREE.Mesh(geo, this.bromMat);

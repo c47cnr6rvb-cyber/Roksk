@@ -107,7 +107,7 @@
   }
   function rockAnchor() {
     const rk = world.decor.rock;
-    return { x: rk.x + 0.05, z: rk.z, y: 0.22, lift: 0.34 };
+    return { x: rk.x + 0.05, z: rk.z, y: 0.28, lift: 0.3 };
   }
   function branchAnchor(x) {
     const b = world.branch; if (!b) return null;
@@ -554,6 +554,7 @@
   /* ================= brain ================= */
   function think(dt) {
     if (!snake3d || !cur()) return;
+    if (brain.paused) return;
     const s = cur(), sn = snake3d, sp = BV.SPECIES[s.sp];
     if (brain.recoverT > 0) {
       brain.recoverT -= dt;
@@ -1357,6 +1358,7 @@
     feedPointerAt: (wx, wy) => { if (feed.active) feed.ptr = new V3(clamp(wx, -world.tank.W / 2 + 0.35, world.tank.W / 2 - 0.35), clamp(wy, 0.3, world.tank.H - 0.7), 0.42); },
     feedState: () => ({ active: feed.active, stage: feed.stage, t: +feed.t.toFixed(2) }),
     tapEgg: () => tapEgg(),
+    pauseBrain: (v) => { brain.paused = !!v; },
     debugGrow: (cm) => { const s = cur(); if (!s) return; s.lengthCm = cm; s.tank = BV.tankForLength(cm); installSnake(s); return s.tank; },
     poseNow: (poseName, anchor) => { if (snake3d) snake3d.setPose(poseName, anchor); },
     collectShed: () => { // force spawn + collect for tests
