@@ -278,8 +278,8 @@
 
       // rostral tip cap
       const tip = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), smoothMat);
-      tip.scale.set(HW * 0.13, HH * 0.13, HW * 0.09);
-      tip.position.set(0, 0, HL * 0.995);
+      tip.scale.set(HW * 0.1, HH * 0.09, HW * 0.055);
+      tip.position.set(0, 0, HL * 0.998);
       group.add(tip);
 
       // chin / jaw material
@@ -308,20 +308,20 @@
 
       // eyes
       this.eyes = [];
-      const re = r0 * 0.4 * hd.eye;
+      const re = r0 * 0.44 * hd.eye;
       this.eyeR = re;
       for (const s of [1, -1]) {
         const u = 0.56;
         const w = HW * lerpProfile(prof.W, u), h = HH * lerpProfile(prof.H, u);
         const pos = new V3(s * w * 0.9, h * 0.2, HL * u);
-        const dir = new V3(s * 0.8, 0.22, 0.56).normalize();
+        const dir = new V3(s * 0.72, 0.2, 0.66).normalize();
         const eg = new THREE.Group();
         eg.position.copy(pos);
         eg.lookAt(pos.clone().add(dir));
         const ball = new THREE.Mesh(new THREE.SphereGeometry(re, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x060608, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }));
         eg.add(ball);
-        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.68, 22), new THREE.MeshBasicMaterial({ map: skin.eye, toneMapped: false }));
-        iris.position.z = re * 0.821;
+        const iris = new THREE.Mesh(new THREE.CircleGeometry(re * 0.66, 22), new THREE.MeshBasicMaterial({ map: skin.eye, toneMapped: false }));
+        iris.position.z = re * 0.985;
         eg.add(iris);
         const cornea = new THREE.Mesh(new THREE.SphereGeometry(re * 1.06, 18, 14), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, envMapIntensity: 0.8 }));
         eg.add(cornea);
