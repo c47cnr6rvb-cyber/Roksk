@@ -43,9 +43,10 @@
         '{',
         '  vec3 iriN = normalize(vNormal);',
         '  vec3 iriV = normalize(vViewPosition);',
-        '  float iriF = pow(1.0 - clamp(dot(iriN, iriV), 0.0, 1.0), 2.2);',
-        '  vec3 iriC = 0.5 + 0.5 * cos(6.28318 * (iriF * 1.35 + vec3(0.0, 0.33, 0.67)));',
-        '  outgoingLight += iriC * (0.25 + iriF) * uIri * 0.32;',
+        '  float iriF = 1.0 - clamp(dot(iriN, iriV), 0.0, 1.0);',
+        '  float iriSheen = pow(iriF, 2.6);',
+        '  vec3 iriC = 0.5 + 0.5 * cos(6.28318 * (iriF * 1.15 + vec3(0.0, 0.33, 0.67)));',
+        '  outgoingLight += iriC * iriSheen * uIri * 0.42;',
         '}',
         target
       ].join('\n'));
@@ -748,7 +749,8 @@
         if (targetRoll) {
           const s = i / (N - 1);
           const th = Math.sin(s * wraps * Math.PI * 2 + 0.6) * A;
-          targetRoll[i] = -th; // 배가 가지 표면을 향하도록 몸을 굴린다
+          const rf = i < 6 ? i / 6 : 1; // 머리·목은 굴림을 풀어 정면을 보게
+          targetRoll[i] = -th * rf; // 배가 가지 표면을 향하도록 몸을 굴린다
         }
       }
     }
