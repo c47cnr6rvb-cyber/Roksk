@@ -698,7 +698,8 @@
       if (!br) { this._genCoil(out, a.x, a.z, 3.0, 0.5, len, a.y || 0, 0.2, a.phase, 1); return; }
       const N = this.N;
       const yb = br.y, zb = br.z, rb = br.r;
-      const wraps = drape ? 2.15 : 2.7;
+      const Rtyp = rb + this.maxR;
+      const wraps = clamp((len / (2 * Math.PI * Rtyp)) * (drape ? 0.55 : 0.72), 0.6, 2.75);
       const A = 1.82;
       let xSpan = len * 0.24;
       let xStart = (a.x != null ? a.x : (br.ax + br.bx) / 2) - xSpan / 2;

@@ -50,7 +50,7 @@
       scene.environment = BV.tex.makeEnvEquirect();
 
       this.camera = new THREE.PerspectiveCamera(46, 1, 0.1, 140);
-      this.orbit = { yaw: 0, pitch: 0.27, zoom: 1, ty: 1.9 };
+      this.orbit = { yaw: 0, pitch: 0.27, zoom: 1, ty: 1.9, tx: 0, tz: 0 };
 
       // lights
       this.hemi = new THREE.HemisphereLight(0xfff0dc, 0x2a1c12, 0.7);
@@ -240,7 +240,7 @@
       // UVB tube
       const uvb = new THREE.Group();
       const tubeLen = W * 0.62;
-      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, emissive: 0xa8d8ff, emissiveIntensity: 1.6, roughness: 0.3 });
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xd8ecff, emissive: 0x8fc8ff, emissiveIntensity: 0.9, roughness: 0.3 });
       const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, tubeLen, 12), tubeMat);
       tube.rotation.z = Math.PI / 2; uvb.add(tube);
       const endMat = new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.4, metalness: 0.6 });
@@ -478,7 +478,7 @@
         warmHide: { x: -W * 0.34, z: -D * 0.24, y: 0 },
         humidHide: { x: W * 0.33, z: -D * 0.22, y: 0 },
         water: { x: W * 0.3, z: D * 0.24, y: 0 },
-        branch: { x: W * 0.02, z: -D * 0.02, y: H * 0.5 },
+        branch: { x: W * 0.02, z: -D * 0.14, y: H * 0.5 },
         pothos: { x: -W * 0.12, z: -D / 2 + 0.16, y: H * 0.8 },
         fern: { x: W * 0.12, z: -D * 0.32, y: 0 },
         bromeliad: { x: -W * 0.06, z: -D * 0.32, y: 0 }
@@ -877,10 +877,10 @@
       const ns0 = this.nightShown == null ? 0 : this.nightShown;
       this.nightShown = ns0 + (Math.pow(1 - dl, 1.3) - ns0) * k;
       if (this.roomNight) this.roomNight.material.opacity = clamp(this.nightShown * 0.97, 0, 1);
-      this.hemi.intensity = 0.3 + 0.5 * dl;
+      this.hemi.intensity = 0.4 + 0.4 * dl;
       this.hemi.color.setRGB(0.62 + 0.38 * dl, 0.7 + 0.23 * dl, 0.92 - 0.06 * dl);
       this.winLight.intensity = 0.85 * dl;
-      this.frontFill.intensity = 0.22 + 0.24 * dl;
+      this.frontFill.intensity = 0.3 + 0.16 * dl;
 
       // lamps
       this.halPower += (this.halTarget - this.halPower) * (1 - Math.exp(-8 * dt));
@@ -889,7 +889,7 @@
       this.halSpot.intensity = 2.45 * this.halPower * flick;
       this.uvbLight.intensity = 0.34 * this.uvbPower;
       if (this.halBulbMat) this.halBulbMat.emissiveIntensity = 0.15 + 2.3 * this.halPower;
-      if (this.uvbTubeMat) this.uvbTubeMat.emissiveIntensity = 0.12 + 1.6 * this.uvbPower;
+      if (this.uvbTubeMat) this.uvbTubeMat.emissiveIntensity = 0.08 + 0.9 * this.uvbPower;
       if (this.halGlow) this.halGlow.material.opacity = 0.05 + 0.72 * this.halPower;
 
       // heat shader uniforms
@@ -965,10 +965,10 @@
       const T = this.tank; if (!T) return;
       const r = this.baseRadius() * this.orbit.zoom;
       const yaw = this.orbit.yaw, pitch = this.orbit.pitch;
-      const ty = this.orbit.ty;
+      const ty = this.orbit.ty, tx = this.orbit.tx || 0, tz = this.orbit.tz || 0;
       const c = this.camera;
-      c.position.set(Math.sin(yaw) * r * Math.cos(pitch), ty + Math.sin(pitch) * r, Math.cos(yaw) * r * Math.cos(pitch));
-      c.lookAt(0, ty, 0);
+      c.position.set(tx + Math.sin(yaw) * r * Math.cos(pitch), ty + Math.sin(pitch) * r, tz + Math.cos(yaw) * r * Math.cos(pitch));
+      c.lookAt(tx, ty, tz);
       c.updateMatrixWorld();
     }
     orbitDrag(dx, dy) {
@@ -980,8 +980,8 @@
       this.orbit.zoom = clamp(this.orbit.zoom * f, 0.42, 1.5);
       this.updateCamera();
     }
-    resetView() { this.orbit.yaw = 0; this.orbit.pitch = 0.27; this.orbit.zoom = 1; this.updateCamera(); }
-    setView(yaw, pitch, zoom) { if (yaw != null) this.orbit.yaw = yaw; if (pitch != null) this.orbit.pitch = pitch; if (zoom != null) this.orbit.zoom = zoom; this.updateCamera(); }
+    resetView() { this.orbit.yaw = 0; this.orbit.pitch = 0.27; this.orbit.zoom = 1; this.orbit.tx = 0; this.orbit.tz = 0; this.updateCamera(); }
+    setView(yaw, pitch, zoom, tx, tz) { if (yaw != null) this.orbit.yaw = yaw; if (pitch != null) this.orbit.pitch = pitch; if (zoom != null) this.orbit.zoom = zoom; if (tx != null) this.orbit.tx = tx; if (tz != null) this.orbit.tz = tz; this.updateCamera(); }
 
     resize() {
       const w = window.innerWidth, h = window.innerHeight;
@@ -1029,19 +1029,8 @@
     }
 
     groundY(x, z, rad) {
-      let cy = rad;
-      const b = this.branch;
-      if (b) {
-        const cx = clamp(x, b.ax, b.bx);
-        const d = Math.hypot(x - cx, z - b.z);
-        const R = b.r + rad;
-        if (d < R) {
-          const k = smooth((R - d) / (R * 0.42));
-          const top = b.y + Math.sqrt(Math.max(0, R * R - d * d));
-          cy = cy + (top - cy) * k;
-        }
-      }
-      return cy;
+      // 바닥 기준 몸통 중심 높이 (가지 위 휴식은 'branch' 자세가 따로 계산한다)
+      return rad;
     }
 
     render() { this.renderer.render(this.scene, this.camera); }

@@ -586,20 +586,20 @@
     // rock / foam back wall
     {
       const S = 512, c = C(S, S), x = c.getContext('2d'), rnd = R(22);
-      x.fillStyle = '#5c544a'; x.fillRect(0, 0, S, S);
-      for (let i = 0; i < 80; i++) {
-        const px = rnd() * S, py = rnd() * S, r = 20 + rnd() * 70;
-        blob(x, px, py, r, r * (0.5 + rnd() * 0.5), rnd, 0.4, ['#4c453c', '#6a6154', '#7a705f', '#3e3831', '#857a66'][(rnd() * 5) | 0], null, 0);
+      x.fillStyle = '#5a5249'; x.fillRect(0, 0, S, S);
+      for (let i = 0; i < 90; i++) {
+        const px = rnd() * S, py = rnd() * S, r = 18 + rnd() * 54;
+        blob(x, px, py, r, r * (0.5 + rnd() * 0.5), rnd, 0.4, ['#544d44', '#625a4f', '#6d6457', '#4c463f', '#756c5e'][(rnd() * 5) | 0], null, 0);
       }
-      for (let i = 0; i < 60; i++) {
-        x.strokeStyle = 'rgba(20,16,12,' + (0.35 + rnd() * 0.4) + ')'; x.lineWidth = 1 + rnd() * 2.4;
+      for (let i = 0; i < 46; i++) {
+        x.strokeStyle = 'rgba(24,20,16,' + (0.2 + rnd() * 0.25) + ')'; x.lineWidth = 0.8 + rnd() * 1.4;
         let px = rnd() * S, py = rnd() * S; x.beginPath(); x.moveTo(px, py);
-        for (let k = 0; k < 5; k++) { px += (rnd() - 0.5) * 60; py += rnd() * 40; x.lineTo(px, py); }
+        for (let k = 0; k < 4; k++) { px += (rnd() - 0.5) * 46; py += rnd() * 34; x.lineTo(px, py); }
         x.stroke();
       }
-      for (let i = 0; i < 2600; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.16)' : 'rgba(255,245,225,0.10)'; x.fillRect(rnd() * S, rnd() * S, 1.5 + rnd() * 3, 1.5 + rnd() * 3); }
+      for (let i = 0; i < 3000; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.13)' : 'rgba(255,245,225,0.09)'; x.fillRect(rnd() * S, rnd() * S, 1.2 + rnd() * 2.6, 1.2 + rnd() * 2.6); }
       // mossy patches
-      for (let i = 0; i < 26; i++) { x.fillStyle = 'rgba(70,104,48,' + (0.18 + rnd() * 0.2) + ')'; blob(x, rnd() * S, rnd() * S, 14 + rnd() * 40, 10 + rnd() * 24, rnd, 0.5, null, null, 0); x.fill(); }
+      for (let i = 0; i < 22; i++) { x.fillStyle = 'rgba(74,104,52,' + (0.12 + rnd() * 0.14) + ')'; blob(x, rnd() * S, rnd() * S, 14 + rnd() * 40, 10 + rnd() * 24, rnd, 0.5, null, null, 0); x.fill(); }
       E.rock = mkTex(c, true, 1.6, 1.1);
     }
 

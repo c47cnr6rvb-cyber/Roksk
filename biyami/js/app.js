@@ -1350,8 +1350,15 @@
     openCard, showAdopt, showMenu, showSnakes, closeModal,
     startFeed, cancelFeed, skipSwallow, startHandle, exitHandle, startDecorate, endDecorate,
     toggleHeat, mist: mistNow, refillWater, startle: startleSpecies,
-    setView: (y, p, z) => world.setView(y, p, z),
+    setView: (y, p, z, tx, tz) => world.setView(y, p, z, tx, tz),
     resetView: () => world.resetView(),
+    setOrbit: (tx, tz, ty) => { world.orbit.tx = tx; world.orbit.tz = tz; if (ty != null) world.orbit.ty = ty; world.updateCamera(); },
+    headWorld: () => snake3d ? snake3d.spine[0].toArray() : null,
+    feedPointerAt: (wx, wy) => { if (feed.active) feed.ptr = new V3(clamp(wx, -world.tank.W / 2 + 0.35, world.tank.W / 2 - 0.35), clamp(wy, 0.3, world.tank.H - 0.7), 0.42); },
+    feedState: () => ({ active: feed.active, stage: feed.stage, t: +feed.t.toFixed(2) }),
+    tapEgg: () => tapEgg(),
+    debugGrow: (cm) => { const s = cur(); if (!s) return; s.lengthCm = cm; s.tank = BV.tankForLength(cm); installSnake(s); return s.tank; },
+    poseNow: (poseName, anchor) => { if (snake3d) snake3d.setPose(poseName, anchor); },
     collectShed: () => { // force spawn + collect for tests
       const s = cur(); if (!s) return;
       if (!s.env.shedPos) { const p = randomFloorSpot(); s.env.shedPos = { x: p.x, z: p.z }; world.setShedProp(true, s.lengthCm, new V3(p.x, 0.02, p.z)); }
