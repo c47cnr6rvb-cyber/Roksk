@@ -57,6 +57,14 @@
   function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function dist2(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function withJosa(word, a, b) {
+    const w = String(word || '');
+    if (!w) return w;
+    const code = w.charCodeAt(w.length - 1);
+    const hangul = code >= 0xAC00 && code <= 0xD7A3;
+    const hasFinal = hangul && ((code - 0xAC00) % 28) !== 0;
+    return w + (hasFinal ? a : b);
+  }
 
   let toastT = null;
   function toast(msg, ms) {
@@ -139,8 +147,13 @@
     if (snake3d) { snake3d.dispose(); snake3d = null; }
     const sp = BV.SPECIES[s.sp];
     const tankId = BV.tankForLength(s.lengthCm);
+    const prevId = s.tank, prevT = prevId ? BV.TANK[prevId] : null;
     s.tank = tankId;
     world.setTankSize(tankId);
+    if (prevT && prevId !== tankId) {
+      const rw = world.tank.W / prevT.W, rd = world.tank.D / prevT.D;
+      for (const id in s.decor) { s.decor[id].x = +(s.decor[id].x * rw).toFixed(2); s.decor[id].z = +(s.decor[id].z * rd).toFixed(2); }
+    }
     world.layoutDecor(s.decor);
     s.decor = world.decorSnapshot();
 
@@ -255,7 +268,7 @@
     if (snake3d) { snake3d.setJaw(0); snake3d.setPose('coil', { x: hatch.eggX, z: hatch.eggZ, lift: 0.26 }); }
     brain.timer = 3.5;
     sound.chime();
-    if (s) toast(`알에서 ${s.name}이(가) 깨어났어요! 잘 부탁해요 🐣`, 3200);
+    if (s) toast(`${withJosa(s.name, '이', '가')} 알에서 깨어났어요! 잘 부탁해요 🐣`, 3200);
     pushSubbar(); updateDock(); saveState();
   }
   function skipHatch() {
@@ -341,7 +354,7 @@
     s.env.dirtDone = false;
     feed.active = false; feed.stage = null; mode = 'idle';
     pushSubbar(); updateDock(); sound.chime();
-    toast(`${s.name}이(가) ${feed.label}을(를) 맛있게 먹었어요! 이제 따뜻한 은신처에서 소화해요.`, 3000);
+    toast(`${withJosa(s.name, '이', '가')} ${withJosa(feed.label, '을', '를')} 맛있게 먹었어요! 이제 따뜻한 은신처에서 소화해요.`, 3000);
     const h = hideAnchor('warmHide');
     sn.moveTo(h.x, h.z, { speed: Math.max(0.55, sn.lenU * 0.2), arriveR: 0.42, turnRate: 4.5, onArrive: () => { if (snake3d !== sn) return; sn.setPose('hide', hideAnchor('warmHide')); } });
     brain.timer = 8;
@@ -533,7 +546,6 @@
     const needTank = BV.tankForLength(s.lengthCm);
     if (needTank !== s.tank) {
       toast(`사육장이 ${needTank} 사이즈로 업그레이드되었어요! 🎉`, 3400);
-      s.tank = needTank;
       installSnake(s);
       world.setShedProp(true, s.lengthCm, new V3(spot.x, 0.02, spot.z));
     }
@@ -914,11 +926,9 @@
       <div class="sheet-head"><div class="sheet-title">⚙️ 사육장 설정</div><button class="sheet-close" data-close>✕</button></div>
       <div class="menu-row"><div class="lab">할로겐 바스킹 램프<small>뱀에게 따뜻한 스폿을 만들어 줘요</small></div>${seg('hal', st.halMode, [['auto', '자동'], ['on', '켜짐'], ['off', '꺼짐']])}</div>
       <div class="menu-row"><div class="lab">UVB 형광등<small>교목성 뱀의 햇빛 리듬</small></div>${seg('uvb', st.uvbMode, [['auto', '자동'], ['on', '켜짐'], ['off', '꺼짐']])}</div>
-      <div class="menu-row"><div class="lab">자동 스케줄<small>할로겐 ${st.halStart}–${st.halEnd} · UVB ${st.uvbStart}–${st.uvbEnd}</small></div>
-        <div style="display:flex;gap:4px;align-items:center"><input class="time-in" type="time" data-time="halStart" value="${st.halStart}"><span>~</span><input class="time-in" type="time" data-time="halEnd" value="${st.halEnd}"></div>
-      </div>
-      <div class="menu-row"><div class="lab">UVB 시간</div>
-        <div style="display:flex;gap:4px;align-items:center"><input class="time-in" type="time" data-time="uvbStart" value="${st.uvbStart}"><span>~</span><input class="time-in" type="time" data-time="uvbEnd" value="${st.uvbEnd}"></div>
+      <div class="menu-row time"><div class="lab">자동 스케줄<small>켜면 아래 시간에 맞춰 램프가 자동으로 켜지고 꺼져요</small></div>
+        <div class="time-wrap"><span>할로겐</span><input class="time-in" type="time" data-time="halStart" value="${st.halStart}"><span>~</span><input class="time-in" type="time" data-time="halEnd" value="${st.halEnd}"></div>
+        <div class="time-wrap"><span>UVB</span><input class="time-in" type="time" data-time="uvbStart" value="${st.uvbStart}"><span>~</span><input class="time-in" type="time" data-time="uvbEnd" value="${st.uvbEnd}"></div>
       </div>
       <div class="menu-row"><div class="lab">사운드<small>분무·물소리·유리 두드림 효과음</small></div>${seg('sound', st.sound ? 'on' : 'off', [['on', '켜짐'], ['off', '꺼짐']])}</div>
       <div class="menu-row"><div class="lab">물그릇<small>현재 ${Math.round((cur() ? cur().env.water : 0) * 100)}%</small></div><button class="sub-btn" style="flex:0 0 100px" data-refill>물 보충</button></div>
@@ -966,6 +976,7 @@
     }
     if (html) { el.innerHTML = html; el.classList.remove('hidden'); }
     else { el.classList.add('hidden'); el.innerHTML = ''; }
+    document.body.classList.toggle('sub-open', !!html);
   }
   function updateDock() {
     document.querySelectorAll('.dock-btn').forEach(b => {
@@ -1359,7 +1370,7 @@
     feedState: () => ({ active: feed.active, stage: feed.stage, t: +feed.t.toFixed(2) }),
     tapEgg: () => tapEgg(),
     pauseBrain: (v) => { brain.paused = !!v; },
-    debugGrow: (cm) => { const s = cur(); if (!s) return; s.lengthCm = cm; s.tank = BV.tankForLength(cm); installSnake(s); return s.tank; },
+    debugGrow: (cm) => { const s = cur(); if (!s) return; s.lengthCm = cm; installSnake(s); return s.tank; },
     poseNow: (poseName, anchor) => { if (snake3d) snake3d.setPose(poseName, anchor); },
     collectShed: () => { // force spawn + collect for tests
       const s = cur(); if (!s) return;

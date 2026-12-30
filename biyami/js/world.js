@@ -259,7 +259,7 @@
 
     _onTankResized() {
       const T = this.tank;
-      this.orbit.ty = T.H * 0.46;
+      this.orbit.ty = T.H * 0.46 + 0.4;
       this._syncBranch();
       // heat overlay fit
       if (this.heatMat) {
@@ -958,7 +958,7 @@
       const vFov = this.camera.fov * Math.PI / 180;
       const hHalf = Math.atan(Math.tan(vFov / 2) * aspect);
       const rW = (T.W * 0.5 * 1.06) / Math.tan(hHalf);
-      const rH = (T.H * 0.5 * 1.55) / Math.tan(vFov / 2);
+      const rH = (T.H * 0.5 * 1.55 + 1.15) / Math.tan(vFov / 2);
       return Math.max(rW, rH);
     }
     updateCamera() {
